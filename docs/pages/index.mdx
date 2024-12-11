@@ -177,9 +177,9 @@ $ brew install octolab/tap/service
 ### Binary
 
 ```bash
-$ curl -fsSL https://install.octolab.org/octomation/service | sh
+$ curl -sSf https://install.octolab.org/service | sh -s -- -b ~/.local/bin
 # or
-$ wget -qO-  https://install.octolab.org/octomation/service | sh
+$ wget -qO- https://install.octolab.org/service | sh -s -- -b ~/.local/bin
 ```
 
 ### Source
