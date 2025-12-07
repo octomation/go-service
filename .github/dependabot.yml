@@ -8,6 +8,17 @@ updates:
       day: monday
       time: '05:00'
       timezone: UTC
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 30
+    groups:
+      actions:
+        applies-to: version-updates
+        patterns: [ '*' ]
+        update-types: [ minor, patch ]
+      actions-security:
+        applies-to: security-updates
+        patterns: [ '*' ]
     labels:
       - 'type: improvement'
       - 'scope: inventory'
@@ -23,6 +34,17 @@ updates:
       day: monday
       time: '05:00'
       timezone: UTC
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 30
+    groups:
+      modules:
+        applies-to: version-updates
+        patterns: [ '*' ]
+        update-types: [ minor, patch ]
+      modules-security:
+        applies-to: security-updates
+        patterns: [ '*' ]
     labels:
       - 'type: feature'
       - 'scope: code'
@@ -38,6 +60,17 @@ updates:
       day: monday
       time: '05:00'
       timezone: UTC
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 30
+    groups:
+      docs:
+        applies-to: version-updates
+        patterns: [ '*' ]
+        update-types: [ minor, patch ]
+      docs-security:
+        applies-to: security-updates
+        patterns: [ '*' ]
     labels:
       - 'type: improvement'
       - 'scope: docs'
@@ -53,10 +86,38 @@ updates:
       day: monday
       time: '05:00'
       timezone: UTC
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 30
+    groups:
+      tools:
+        applies-to: version-updates
+        patterns: [ '*' ]
+      tools-security:
+        applies-to: security-updates
+        patterns: [ '*' ]
     labels:
       - 'type: improvement'
       - 'scope: inventory'
       - 'scope: deps'
     commit-message:
       prefix: 'tools'
+      include: 'scope'
+
+  - package-ecosystem: docker
+    directory: /deploy/
+    schedule:
+      interval: weekly
+      day: monday
+      time: '05:00'
+      timezone: UTC
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 30
+    labels:
+      - 'type: improvement'
+      - 'scope: inventory'
+      - 'scope: deps'
+    commit-message:
+      prefix: 'ci/cd'
       include: 'scope'
