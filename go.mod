@@ -3,7 +3,7 @@ module go.octolab.org/template/service
 go 1.26.0
 
 require (
-	connectrpc.com/connect v1.14.0
+	connectrpc.com/connect v1.21.1
 	github.com/fatih/color v1.19.0
 	github.com/golang/mock v1.6.0
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.19.0
