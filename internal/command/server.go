@@ -10,8 +10,6 @@ import (
 	"github.com/spf13/viper"
 	"go.octolab.org/errors"
 	"go.octolab.org/sync"
-	"golang.org/x/net/http2"
-	"golang.org/x/net/http2/h2c"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
@@ -73,7 +71,7 @@ func Run(cnf *config.Server) *cobra.Command {
 				}()
 			}
 			if cnf.GRPC.IsEnabled() {
-				listener, err := net.Listen("tcp", cnf.GRPC.Address)
+				listener, err := new(net.ListenConfig).Listen(cmd.Context(), "tcp", cnf.GRPC.Address)
 				if err != nil {
 					return err
 				}
@@ -118,9 +116,13 @@ func Run(cnf *config.Server) *cobra.Command {
 			mux := http.NewServeMux()
 			path, handler := v1connect.NewGreeterServiceHandler(new(server.Connect))
 			mux.Handle(path, handler)
+			protocols := new(http.Protocols)
+			protocols.SetHTTP1(true)
+			protocols.SetUnencryptedHTTP2(true)
 			srv := &http.Server{
-				Addr:    cnf.Connect.Address,
-				Handler: h2c.NewHandler(mux, new(http2.Server)),
+				Addr:      cnf.Connect.Address,
+				Handler:   mux,
+				Protocols: protocols,
 			}
 			go func() {
 				cmd.Println("rpc server starts listening", cnf.Connect.BaseURL())
