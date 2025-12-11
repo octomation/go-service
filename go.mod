@@ -1,8 +1,6 @@
 module go.octolab.org/template/service
 
-go 1.21
-
-toolchain go1.23.3
+go 1.26.0
 
 require (
 	connectrpc.com/connect v1.14.0
