@@ -1,18 +1,18 @@
+version: "2"
+
 linters:
-  fast: true
   enable:
-    # defaults
-    - errcheck
-    - gosimple
-    - govet
-    - ineffassign
-    - staticcheck
-    - typecheck
-    - unused
+    # defaults: errcheck, govet, ineffassign, staticcheck, unused
 
     # addition
     - bodyclose
     - exhaustive
-    - exportloopref
     - gocritic
     - noctx
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling

@@ -203,7 +203,7 @@ go-generate:
 #
 # For more experience see https://jqplay.org, https://stedolan.github.io/jq/.
 go-lint:
-	$(AT) golangci-lint run --enable looppointer ./...
+	$(AT) golangci-lint run ./...
 .PHONY: go-lint
 
 go-pkg:
