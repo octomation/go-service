@@ -15,6 +15,7 @@ on:
           - All
           - Continuous delivery
           - Continuous integration
+          - Deploy image validation
           - Documentation delivery
           - Stale issues cleanup
           - Tools validation
