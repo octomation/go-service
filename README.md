@@ -127,7 +127,7 @@ or if you find an issue, [report it][action.issue] first.
 2. [Makefiles](https://makefiles.octolab.org/).
 3. [Taskfiles](https://taskfiles.octolab.org/).
 4. [Go tools](https://github.com/kamilsk/egg):
-   - [mockgen](https://github.com/golang/mock)
+   - [mockgen](https://github.com/uber-go/mock)
    - [goimports](https://goimports.octolab.org/)
    - [golangci-lint](https://golangci-lint.octolab.org/)
    - [govulncheck](https://github.com/golang/vuln)
