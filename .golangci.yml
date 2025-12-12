@@ -1,14 +1,15 @@
 version: "2"
 
 linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
   enable:
-    # defaults: errcheck, govet, ineffassign, staticcheck, unused
-
-    # addition
     - bodyclose
     - exhaustive
     - gocritic
     - noctx
+  settings:
+    exhaustive:
+      default-signifies-exhaustive: true
   exclusions:
     generated: lax
     presets:
