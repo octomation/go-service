@@ -1,6 +1,5 @@
 [![Go Service][social.preview]][preview.config]
 
-[![Coverage][coverage.icon]][coverage.page]
 [![Quality][quality.icon]][quality.page]
 [![Documentation][docs.icon]][docs.page]
 [![CI/CD][build.icon]][build.page]
@@ -143,12 +142,11 @@ or if you find an issue, [report it][action.issue] first.
 ### Optional
 
 1. [Bitbucket](https://bitbucket.org/)[^1].
-2. [Codecov](https://about.codecov.io/).
-3. [Slack](https://github.com/marketplace/slack-github).
-4. [Settings](https://github.com/apps/settings)[^2].
-5. [Go Report Card](https://goreportcard.com/).
-6. [Shields.io](https://shields.io/).
-7. [GitHub Socialify](https://socialify.git.ci/).
+2. [Slack](https://github.com/marketplace/slack-github).
+3. [Settings](https://github.com/apps/settings)[^2].
+4. [Go Report Card](https://goreportcard.com/).
+5. [Shields.io](https://shields.io/).
+6. [GitHub Socialify](https://socialify.git.ci/).
 
 [^1]: An alternative for backup could be [GitLab](https://about.gitlab.com/),
 [Gogs](https://gogs.io/), or [Gitea](https://gitea.io/).
@@ -234,8 +232,6 @@ $ source <(client completion)
 
 [awesome.icon]:     https://awesome.re/mentioned-badge.svg
 [awesome.page]:     https://awesome-go.com/project-layout/
-[coverage.icon]:    https://codecov.io/gh/octomation/go-service/branch/main/graph/badge.svg
-[coverage.page]:    https://codecov.io/gh/octomation/go-service
 [quality.icon]:     https://goreportcard.com/badge/go.octolab.org/template/service
 [quality.page]:     https://goreportcard.com/report/go.octolab.org/template/service
 [docs.icon]:        https://pkg.go.dev/badge/go.octolab.org/template/service.svg
