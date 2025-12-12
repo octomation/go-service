@@ -17,6 +17,7 @@ on:
           - Continuous integration
           - Documentation delivery
           - Stale issues cleanup
+          - Tools validation
           - Workflow caches cleanup
           - Workflow caches warmup
           - Workflow runs cleanup
