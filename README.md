@@ -132,7 +132,6 @@ or if you find an issue, [report it][action.issue] first.
    - [golangci-lint](https://golangci-lint.octolab.org/)
    - [govulncheck](https://github.com/golang/vuln)
    - [goreleaser](https://goreleaser.com/)
-   - [godownloader](https://godownloader.octolab.org/)
    - [protobuf](https://protobuf.dev/)
    - [buf](https://buf.build/)
    - [grpc](https://grpc.io/)

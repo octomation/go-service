@@ -311,21 +311,9 @@ go-server:
 	@true
 .PHONY: go-server
 
-go-dist-check:
-	$(AT) goreleaser check
-.PHONY: go-dist-check
-
 go-dist-clean:
 	$(AT) rm -rf dist
 .PHONY: go-dist-clean
-
-go-dist-installer:
-	$(AT) godownloader .goreleaser.yml >bin/install
-.PHONY: go-dist-installer
-
-go-dist-snapshot:
-	$(AT) goreleaser --clean --snapshot
-.PHONY: go-dist-snapshot
 
 TOOLFLAGS ?= -mod=
 
@@ -469,7 +457,7 @@ fast-check: go-check go-deps-check go-tools-check
 fast-check: go-deps-tidy go-tools-tidy go-generate git-check
 .PHONY: fast-check
 
-full-check: fast-check go-dist-check check
+full-check: fast-check check
 .PHONY: full-check
 
 full-test: go-test go-fuzzing-test go-integration-test go-performance-test
