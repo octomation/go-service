@@ -1,11 +1,23 @@
 name: Documentation delivery
 
 on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/cd.docs.yml'
+      - '.github/actions/**'
+      - 'docs/**'
+      - 'Taskfile'
+      - 'bin/lib/**'
+
   push:
     branches: [ main ]
     paths:
       - '.github/workflows/cd.docs.yml'
-      - 'docs/**/*'
+      - '.github/actions/**'
+      - 'docs/**'
+      - 'Taskfile'
+      - 'bin/lib/**'
 
   schedule:
     - cron: 0 7 1 * * # at 07:00 on day-of-month 1, UTC
@@ -21,13 +33,21 @@ on:
         required: true
 
 concurrency:
-  group: docs
-  cancel-in-progress: true
+  group: docs-${{ github.ref }}
+  # a deployment from main runs to the end; a newer run waits and the runs
+  # queued in between are dropped; other refs only build, so they cancel
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
 
 jobs:
   build:
     name: Building
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read
 
     steps:
       - name: Checkout the repository
@@ -41,20 +61,27 @@ jobs:
           cache-dependency-path: docs/package-lock.json
           check-latest: true
       - name: Set up GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        id: pages
         uses: actions/configure-pages@v6.0.0
       - name: Install dependencies
         run: ./Taskfile docs npm ci
 
-      - name: Build the documentation
-        run: |
-          path=$(
-            gh api repos/${{ github.repository }}/pages \
-              --jq '.html_url' |
-            awk -F'https?://[^/]+' '{print $2}'
-          )
-          TARGET=static BASE_PATH="${path%/}" ./Taskfile docs build
+      # a preview is never deployed: build it for the default Pages address
+      - name: Resolve the preview URL
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          REPOSITORY: ${{ github.event.repository.name }}
+        run: |
+          echo "BASE_PATH=/${REPOSITORY}" >> "$GITHUB_ENV"
+          echo "SITE_URL=https://${OWNER}.github.io/${REPOSITORY}/" >> "$GITHUB_ENV"
+      - name: Build the documentation
+        run: ./Taskfile docs build
+        env:
+          TARGET: static
+          BASE_PATH: ${{ steps.pages.outputs.base_path || env.BASE_PATH }}
+          SITE_URL: ${{ steps.pages.outputs.base_url || env.SITE_URL }}
       - name: Upload the documentation
         uses: actions/upload-pages-artifact@v5.0.0
         with: { path: docs/dist }
@@ -62,13 +89,14 @@ jobs:
   deploy:
     name: Deploying
     needs: [ build ]
-    # the github-pages environment refuses pull requests; they only build
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    # the github-pages environment accepts main only; other refs only build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     permissions:
+      contents: read
       id-token: write
       pages: write
 
@@ -80,7 +108,7 @@ jobs:
   notify:
     name: Notifying
     needs: [ build, deploy ]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # a pull request has no message to send, so the notify action fails
     if: github.event_name != 'pull_request' && !cancelled()
 
