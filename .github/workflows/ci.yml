@@ -96,15 +96,6 @@ jobs:
           make server install
           [ $(ls bin/linux/*/* | wc -l) = 2 ]
 
-  publish:
-    name: Documentation
-    needs: [ test ]
-    uses: ./.github/workflows/cd.docs.yml
-    permissions:
-      id-token: write
-      pages: write
-    if: true
-
   notify:
     name: Notifying
     needs: [ lint, test ]
