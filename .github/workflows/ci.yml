@@ -7,7 +7,8 @@ on:
       - '.github/workflows/ci.yml'
       - '.golangci.yml'
       - '**.go'
-      - 'go.{mod,sum}'
+      - 'go.mod'
+      - 'go.sum'
       - 'Makefile'
       - 'Taskfile'
 
@@ -17,7 +18,8 @@ on:
       - '.github/workflows/ci.yml'
       - '.golangci.yml'
       - '**.go'
-      - 'go.{mod,sum}'
+      - 'go.mod'
+      - 'go.sum'
       - 'Makefile'
       - 'Taskfile'
     tags: [ 'v*' ]
