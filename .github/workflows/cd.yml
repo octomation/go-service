@@ -12,6 +12,14 @@ on:
   push:
     tags: [ 'v*' ]
 
+# tags release one after the other: they would race on the tap commit and on
+# the image tags; GitHub keeps one waiting run per group, so a third tag pushed
+# meanwhile replaces the waiting one and has to be dispatched again; a snapshot
+# of a branch publishes nothing and waits for nobody
+concurrency:
+  group: ${{ startsWith(github.ref, 'refs/tags/v') && 'release' || format('snapshot-{0}', github.ref) }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
@@ -55,8 +63,9 @@ jobs:
 
       # the release uses github.token; the Formula goes to octolab/homebrew-tap
       # with a token of the OctoLab Releaser App scoped to the tap (as indexit);
-      # minted whenever the release step runs, so a real release always has it
+      # minted for a tag only: a snapshot publishes nothing and needs no App
       - name: Mint the tap token
+        if: startsWith(github.ref, 'refs/tags/v')
         id: tap
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -73,7 +82,8 @@ jobs:
         with:
           distribution: goreleaser
           version: v2.20.5
-          # a tag releases; a dispatch builds a snapshot and publishes nothing
+          # a tag releases, also when dispatched on a tag; a dispatch on a
+          # branch builds a snapshot and publishes nothing
           args: ${{ startsWith(github.ref, 'refs/tags/v') && 'release --clean --fail-fast' || 'release --snapshot --clean --skip=publish' }}
 
   # a job of its own: if publishing fails after the release is out, rerun
