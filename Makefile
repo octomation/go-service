@@ -196,9 +196,9 @@ go-generate:
 # How to work with linters
 #
 #  ```bash
-#  $ golangci-lint linters --out-format=json | jq '.[] | {name: .name, url: .origin}'
-#  $ golangci-lint linters --out-format=json | jq '.[] | select(.presets[] | contains ("bugs"))'
-#  $ golangci-lint linters --out-format=json | jq '.[] | select(.origin == "")'
+#  $ golangci-lint linters --json | jq '.Enabled[] | {name, url: .originalURL}'
+#  $ golangci-lint linters --json | jq '.Disabled[] | select(.deprecated | not) | {name, description}'
+#  $ golangci-lint linters --json | jq '.Disabled[] | select(.fast) | .name'
 #  ```
 #
 # For more experience see https://jqplay.org, https://stedolan.github.io/jq/.
