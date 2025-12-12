@@ -7,6 +7,16 @@ GitHub Actions workflows.
 ✅ Slack notification is available for all workflows.
 Just add `SLACK_WEBHOOK` secret to your repository.
 
+## Common ground
+
+- Every action outside the owner's organization, `actions/*` included, is
+  pinned to the full commit SHA of its release tag, with the tag in a
+  trailing comment: `uses: owner/action@<sha> # v1.2.3`. A moved tag cannot
+  change the code that runs with a token. Actions of `octomation/*` are
+  pinned to a release tag. Dependabot checks the `github-actions` ecosystem
+  weekly and proposes updates, the SHA and its comment together. Review
+  upstream changes and the action contract before accepting an update.
+
 ## [Cache invalidation](caches.yml)
 
 [![Status][caches.icon]][caches.page]
