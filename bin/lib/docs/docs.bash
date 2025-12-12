@@ -21,9 +21,10 @@ docs() {
     if [[ ${#args[@]} -eq 0 ]]; then
       case "${arg}" in
       install) if ! @consistent; then npm ci && @lock; fi ;;
-      dev) npx --no-install next dev --webpack ;;
-      build) npx --no-install next build --webpack ;;
+      dev) npx --no-install next dev ;;
+      build) npx --no-install next build ;;
       start) npx --no-install next start ;;
+      publish) rm -rf dist/ && TARGET=static npx --no-install next build ;;
       --) continue ;;
       *) args+=("${arg}") ;;
       esac
