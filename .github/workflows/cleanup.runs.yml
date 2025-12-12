@@ -13,9 +13,9 @@ on:
         type: choice
         options:
           - All
+          - Continuous delivery
           - Continuous integration
           - Documentation delivery
-          - Release delivery
           - Stale issues cleanup
           - Workflow caches cleanup
           - Workflow caches warmup

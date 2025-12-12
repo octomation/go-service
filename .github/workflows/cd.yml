@@ -1,0 +1,148 @@
+name: Continuous delivery
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: The reason for dispatching it manually.
+        type: string
+        default: manual healthcheck
+        required: true
+
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Releasing
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: write
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v7.0.1
+        with: { fetch-depth: 0 }
+      - name: Set up Go environment
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version: 1.27.x
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+          check-latest: true
+
+      # the checks run govulncheck from the tools module
+      - name: Install tools for release checks
+        run: make tools
+      - name: Run the release checks and tests
+        run: make go-deps-tidy go-deps-check git-check test
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4.4.0
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+      - name: Login to GitHub Packages
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      # the release uses github.token; the Formula goes to octolab/homebrew-tap
+      # with a token of the OctoLab Releaser App scoped to the tap (as indexit);
+      # minted whenever the release step runs, so a real release always has it
+      - name: Mint the tap token
+        id: tap
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
+          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+          owner: octolab
+          repositories: homebrew-tap
+          permission-contents: write
+      - name: Publish the release
+        uses: goreleaser/goreleaser-action@v7.3.0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          HOMEBREW_TAP_TOKEN: ${{ steps.tap.outputs.token }}
+        with:
+          distribution: goreleaser
+          version: v2.20.5
+          # a tag releases; a dispatch builds a snapshot and publishes nothing
+          args: ${{ startsWith(github.ref, 'refs/tags/v') && 'release --clean --fail-fast' || 'release --snapshot --clean --skip=publish' }}
+
+  # a job of its own: if publishing fails after the release is out, rerun
+  # only this job; the catalog keeps stable releases only
+  vanity:
+    name: Publishing the module
+    needs: [ release ]
+    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+
+    steps:
+      # without the Releaser credentials (a project generated from a template,
+      # a private repository on the Free plan) warn and end successfully
+      - name: Check the Releaser credentials
+        id: preflight
+        env:
+          OCTOLAB_RELEASER_CLIENT_ID: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
+          OCTOLAB_RELEASER_KEY: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+        run: |
+          if [ -n "${OCTOLAB_RELEASER_CLIENT_ID}" ] && [ -n "${OCTOLAB_RELEASER_KEY}" ]; then
+            echo 'ready=true' >> "${GITHUB_OUTPUT}"
+          else
+            echo '::warning title=Vanity::OCTOLAB_RELEASER_CLIENT_ID and OCTOLAB_RELEASER_KEY are not available to this repository; set them as organization or repository secrets to publish the module to go.octolab.org. Nothing was published.'
+            echo 'ready=false' >> "${GITHUB_OUTPUT}"
+          fi
+      - name: Checkout the repository
+        if: steps.preflight.outputs.ready == 'true'
+        uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false }
+      - name: Set up Go environment
+        if: steps.preflight.outputs.ready == 'true'
+        uses: actions/setup-go@v7.1.0
+        with: { go-version: 1.27.x, cache: false }
+      - name: Mint the catalog token
+        if: steps.preflight.outputs.ready == 'true'
+        id: catalog
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
+          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+          owner: octolab
+          repositories: vanity
+      - name: Publish the module to go.octolab.org
+        if: steps.preflight.outputs.ready == 'true'
+        uses: octomation/vanity-action@v0.3.0
+        with:
+          token: ${{ steps.catalog.outputs.token }}
+          catalog-repository: octolab/vanity
+          packages: all
+          tag: ${{ github.ref_name }}
+
+  notify:
+    name: Notifying
+    needs: [ release, vanity ]
+    runs-on: ubuntu-24.04
+    # success() is false when the vanity job is skipped, on a prerelease or a
+    # dispatch
+    if: ${{ !cancelled() }}
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v7.0.1
+        with: { fetch-depth: 0 }
+
+      - name: Send notification
+        uses: ./.github/actions/notify
+        with:
+          emoji: 🚀
+          channel: ${{ secrets.SLACK_WEBHOOK }}
+          success: ${{ ! contains(needs.*.result, 'failure') }}
