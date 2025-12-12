@@ -38,7 +38,7 @@ $ run docs # === `run docs install -- build -- start`
 $ run docs npm ci
 $ run docs npm i nextra@latest
 
-$ run tools go generate tools.go
+$ run tools go install tool
 $ run tools golangci-lint --version -- mockgen --version
 $ run which goimports golangci-lint govulncheck mockgen
 ```
