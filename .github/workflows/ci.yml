@@ -11,6 +11,8 @@ on:
       - 'go.sum'
       - 'Makefile'
       - 'Taskfile'
+      - '.goreleaser.yml'
+      - '.github/workflows/cd.yml'
 
   push:
     branches: [ main ]
@@ -22,6 +24,8 @@ on:
       - 'go.sum'
       - 'Makefile'
       - 'Taskfile'
+      - '.goreleaser.yml'
+      - '.github/workflows/cd.yml'
     tags: [ 'v*' ]
 
   schedule:
@@ -98,9 +102,38 @@ jobs:
           make server install
           [ $(ls bin/linux/*/* | wc -l) = 2 ]
 
+  # cd.yml runs GoReleaser on a tag: a broken config must fail here first
+  release:
+    name: Checking the release config
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Install GoReleaser
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.5
+          install-only: true
+      # brews is deprecated upstream but still the only Formula generator, see
+      # .goreleaser.yml: accept exactly that deprecation, fail on anything else;
+      # GoReleaser colors its log on CI, so match the text without the colors
+      - name: Check the release config
+        run: |
+          status=0
+          output="$(goreleaser check 2>&1)" || status=$?
+          echo "${output}"
+          [ "${status}" = 0 ] && exit 0
+          [ "${status}" = 2 ] || exit "${status}"
+          plain="$(sed 's/\x1b\[[0-9;]*m//g' <<< "${output}")"
+          deprecated="$(grep -c 'DEPRECATED:' <<< "${plain}" || true)"
+          [ "${deprecated}" = 1 ] && grep -q 'DEPRECATED: *brews ' <<< "${plain}"
+
   notify:
     name: Notifying
-    needs: [ lint, test ]
+    needs: [ lint, test, release ]
     runs-on: ubuntu-latest
     if: github.event_name != 'pull_request'
       && !cancelled()
