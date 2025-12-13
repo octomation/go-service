@@ -55,12 +55,19 @@ jobs:
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: 1.27.x
+          cache-dependency-path: tools/go.sum
           check-latest: true
+      - name: Set up environment
+        run: make tools
 
       - name: Run linter
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
           version: v2.16.0
+      # the checks cd.yml runs before a release; the tools have their own
+      # workflow, so go-tools-check and go-tools-tidy of fast-check stay out
+      - name: Run fast check the state
+        run: make go-check go-deps-check go-deps-tidy go-generate git-check
 
   test:
     name: Testing
