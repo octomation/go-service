@@ -112,11 +112,20 @@ jobs:
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
+      # the version the release uses: cd.yml names it once
+      - name: Read the GoReleaser version of cd.yml
+        id: goreleaser
+        run: |
+          # the version input of the goreleaser-action step, and only that one
+          version="$(grep -A8 'uses: goreleaser/goreleaser-action@' .github/workflows/cd.yml |
+            sed -nE 's/^ +version: (v[^ #]+) *$/\1/p')"
+          test "$(wc -w <<< "${version}")" -eq 1
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
       - name: Install GoReleaser
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           distribution: goreleaser
-          version: v2.20.5
+          version: ${{ steps.goreleaser.outputs.version }}
           install-only: true
       # brews is deprecated upstream but still the only Formula generator, see
       # .goreleaser.yml: accept exactly that deprecation, fail on anything else;
