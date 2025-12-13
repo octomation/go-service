@@ -2,7 +2,9 @@ name: Workflow runs cleanup
 
 on:
   schedule:
-    - cron: 0 6 1 * * # at 06:00 on day-of-month 1, UTC
+    # a day after the caches cleanup, so its run and the warmup stay readable
+    # until then
+    - cron: 0 6 2 * * # at 06:00 on day-of-month 2, UTC
 
   workflow_call:
 
@@ -56,21 +58,9 @@ jobs:
               && github.event.inputs.pattern
               || ''
             }}
-          dry_run: ${{ fromJSON('["", "true"]')[github.event.inputs.dry_run == 'true'] }}
+          dry_run: ${{ inputs.dry_run && 'true' || 'false' }}
           retain_days: 0
           keep_minimum_runs: 0
-      - name: Finishing workflow runs deletion
-        run: |
-          gh run list \
-            -R '${{ github.repository }}' \
-            --status completed \
-            --limit 100 \
-            --json databaseId \
-            --jq '.[] | .databaseId' |
-            xargs -n1 --no-run-if-empty gh run delete -R '${{ github.repository }}'
-        if: github.event.inputs.pattern == 'All'
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
 
   notify:
     name: Notifying
