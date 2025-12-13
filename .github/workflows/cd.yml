@@ -26,7 +26,7 @@ permissions:
 jobs:
   release:
     name: Releasing
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     permissions:
       contents: write
       packages: write
@@ -44,11 +44,12 @@ jobs:
             tools/go.sum
           check-latest: true
 
-      # the checks run govulncheck from the tools module
+      # govulncheck comes from the tools module; a vulnerability in a tool
+      # fails the tools workflow, not a release, so go-tools-check stays out
       - name: Install tools for release checks
         run: make tools
       - name: Run the release checks and tests
-        run: make go-deps-tidy go-deps-check git-check test
+        run: make go-check go-deps-check go-deps-tidy go-generate git-check test
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
@@ -140,7 +141,7 @@ jobs:
   notify:
     name: Notifying
     needs: [ release, vanity ]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     # success() is false when the vanity job is skipped, on a prerelease or a
     # dispatch
     if: ${{ !cancelled() }}

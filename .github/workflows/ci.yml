@@ -106,7 +106,7 @@ jobs:
   # cd.yml runs GoReleaser on a tag: a broken config must fail here first
   release:
     name: Checking the release config
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout the repository

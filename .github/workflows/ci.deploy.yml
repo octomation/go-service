@@ -35,7 +35,7 @@ permissions:
 jobs:
   build:
     name: Building
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout the repository
@@ -65,7 +65,7 @@ jobs:
   notify:
     name: Notifying
     needs: [ build ]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     if: github.event_name != 'pull_request' && (failure() || success())
 
     steps:
