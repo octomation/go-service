@@ -6,8 +6,6 @@ on:
     # until then
     - cron: 0 6 2 * * # at 06:00 on day-of-month 2, UTC
 
-  workflow_call:
-
   workflow_dispatch:
     inputs:
       pattern:
