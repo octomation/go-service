@@ -26,7 +26,7 @@ on:
       - 'Taskfile'
       - '.goreleaser.yml'
       - '.github/workflows/cd.yml'
-    tags: [ 'v*' ]
+    tags: [ '!*' ]
 
   schedule:
     - cron: 0 7 1 * * # at 07:00 on day-of-month 1, UTC
@@ -80,9 +80,7 @@ jobs:
         with: { fetch-depth: 0 }
       - name: Set up Go environment
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: '${{ matrix.go }}'
-          check-latest: true
+        with: { go-version: '${{ matrix.go }}', check-latest: true }
       - name: Set up environment
         run: make env deps
 
@@ -96,8 +94,8 @@ jobs:
         if: matrix.go == '1.27.x'
       - name: Store code coverage report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: code-coverage-report, path: c.out }
         if: matrix.go == '1.27.x'
+        with: { name: code-coverage-report, path: c.out }
 
       - name: Check installation
         run: |
@@ -138,8 +136,7 @@ jobs:
     name: Notifying
     needs: [ lint, test, release ]
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request'
-      && !cancelled()
+    if: github.event_name != 'pull_request' && (failure() || success())
 
     steps:
       - name: Checkout the repository
