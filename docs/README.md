@@ -19,10 +19,12 @@ Open the local URL printed by Next.js, normally <http://localhost:3000>.
 TARGET=static SITE_URL=https://go-service.octolab.org/ ./Taskfile docs build
 ```
 
-Static output is written to `docs/dist/`. `SITE_URL` is required; add
-`BASE_PATH=/go-service` only when hosting under a path. The
-[Pages workflow](../.github/workflows/cd.docs.yml) supplies both from the
-Pages configuration on main.
+Static output is written to `docs/dist/`. `SITE_URL` is required. When
+hosting under a path, as on the default `octomation.github.io/go-service/`,
+add `BASE_PATH=/go-service` and put the path into `SITE_URL` as well:
+`SITE_URL=https://octomation.github.io/go-service/`. The
+[Pages workflow](../.github/workflows/cd.docs.yml) supplies both: from the
+Pages configuration on main, for the default address on pull requests.
 
 ## Edit the content
 
