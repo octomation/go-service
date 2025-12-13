@@ -23,8 +23,9 @@ Static output is written to `docs/dist/`. `SITE_URL` is required. When
 hosting under a path, as on the default `octomation.github.io/go-service/`,
 add `BASE_PATH=/go-service` and put the path into `SITE_URL` as well:
 `SITE_URL=https://octomation.github.io/go-service/`. The
-[Pages workflow](../.github/workflows/cd.docs.yml) supplies both: from the
-Pages configuration on main, for the default address on pull requests.
+[Pages workflow](../.github/workflows/cd.docs.yml) supplies both from the
+Pages configuration, or for the default address while the repository has no
+Pages site yet.
 
 ## Edit the content
 

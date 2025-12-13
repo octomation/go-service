@@ -5,19 +5,19 @@ on:
     branches: [ main ]
     paths:
       - '.github/workflows/cd.docs.yml'
-      - '.github/actions/**'
       - 'docs/**'
       - 'Taskfile'
       - 'bin/lib/**'
+      - '.github/actions/**'
 
   push:
     branches: [ main ]
     paths:
       - '.github/workflows/cd.docs.yml'
-      - '.github/actions/**'
-      - 'docs/**'
+      - 'docs/**/*'
       - 'Taskfile'
       - 'bin/lib/**'
+      - '.github/actions/**'
 
   schedule:
     - cron: 0 7 1 * * # at 07:00 on day-of-month 1, UTC
@@ -44,7 +44,7 @@ permissions:
 jobs:
   build:
     name: Building
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       pages: read
@@ -60,22 +60,26 @@ jobs:
           cache: npm
           cache-dependency-path: docs/package-lock.json
           check-latest: true
+      - name: Install dependencies
+        run: ./Taskfile docs npm ci
       - name: Set up GitHub Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - name: Install dependencies
-        run: ./Taskfile docs npm ci
 
-      # a preview is never deployed: build it for the default Pages address
-      - name: Resolve the preview URL
+      # other refs only build: they take the address the site is served at
+      # from the Pages configuration without setting Pages up
+      - name: Resolve the site URL
         if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         env:
-          OWNER: ${{ github.repository_owner }}
-          REPOSITORY: ${{ github.event.repository.name }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          echo "BASE_PATH=/${REPOSITORY}" >> "$GITHUB_ENV"
-          echo "SITE_URL=https://${OWNER}.github.io/${REPOSITORY}/" >> "$GITHUB_ENV"
+          # a repository without a Pages site yet gets the default address
+          url="$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq .html_url 2>/dev/null)" ||
+            url="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+          path="$(printf '%s' "${url}" | awk -F'https?://[^/]+' '{print $2}')"
+          echo "SITE_URL=${url}" >> "${GITHUB_ENV}"
+          echo "BASE_PATH=${path%/}" >> "${GITHUB_ENV}"
       - name: Build the documentation
         run: ./Taskfile docs build
         env:
@@ -91,12 +95,11 @@ jobs:
     needs: [ build ]
     # the github-pages environment accepts main only; other refs only build
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     permissions:
-      contents: read
       id-token: write
       pages: write
 
@@ -108,8 +111,8 @@ jobs:
   notify:
     name: Notifying
     needs: [ build, deploy ]
-    runs-on: ubuntu-24.04
-    # a pull request has no message to send, so the notify action fails
+    runs-on: ubuntu-latest
+    # pull requests get no notification
     if: github.event_name != 'pull_request' && !cancelled()
 
     steps:
