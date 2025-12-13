@@ -16,6 +16,8 @@ on:
       - '.dockerignore'
       - 'Dockerfile'
       - 'deploy/**'
+      - 'go.mod'
+      - 'go.sum'
 
   push:
     branches: [ main ]
@@ -24,6 +26,8 @@ on:
       - '.dockerignore'
       - 'Dockerfile'
       - 'deploy/**'
+      - 'go.mod'
+      - 'go.sum'
 
 permissions:
   contents: read
