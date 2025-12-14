@@ -22,7 +22,7 @@ FROM scratch
 
 LABEL author="OctoLab team <team@octolab.org>"
 LABEL org.opencontainers.image.title="Service"
-LABEL org.opencontainers.image.description="Template for a typical service written on Go."
+LABEL org.opencontainers.image.description="Template for a typical service written in Go."
 LABEL org.opencontainers.image.source="https://github.com/octomation/go-service"
 LABEL org.opencontainers.image.licenses="MIT"
 

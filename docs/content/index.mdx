@@ -9,7 +9,7 @@
 
 # 📐 Typical Go service
 
-Template for a typical service written on Go.
+Template for a typical service written in Go.
 
 ## 🛫 Quick start
 
@@ -241,8 +241,8 @@ $ source <(client completion)
 <p align="right">made with ❤️ for everyone by <a href="https://www.octolab.org/">OctoLab</a></p>
 
 [social.preview]:   https://cdn.octolab.org/repo/go-service.png
-[preview.config]:   https://socialify.git.ci/octomation/go-service?description=1&font=Raleway&language=1&name=1&owner=1&pattern=Circuit%20Board&theme=Light
-[preview.fallback]: https://socialify.git.ci/octomation/go-service/image?description=1&font=Raleway&language=1&name=1&owner=1&pattern=Circuit%20Board&theme=Light
+[preview.config]:   https://socialify.git.ci/octomation/go-service?description=1&font=Raleway&name=1&owner=1&pattern=Circuit%20Board&theme=Light
+[preview.fallback]: https://socialify.git.ci/octomation/go-service/image?description=1&font=Raleway&name=1&owner=1&pattern=Circuit%20Board&theme=Light
 
 [awesome.icon]:     https://awesome.re/mentioned-badge.svg
 [awesome.page]:     https://awesome-go.com/project-layout/

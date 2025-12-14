@@ -23,7 +23,7 @@ brews:
     skip_upload: auto
     commit_author:
       use_github_app_token: true
-    description: "Template for a typical service written on Go."
+    description: "Template for a typical service written in Go."
     directory: Formula
     homepage: https://go-service.octolab.org/
     repository:
