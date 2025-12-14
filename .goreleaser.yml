@@ -34,6 +34,8 @@ brews:
       bin.install "server"
       bin.install "client"
       prefix.install_metafiles
+      generate_completions_from_executable(bin/"server", "completion")
+      generate_completions_from_executable(bin/"client", "completion")
     test: |
       system "#{bin}/server", "--help"
       system "#{bin}/client", "--help"
