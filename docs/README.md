@@ -1,4 +1,4 @@
-# Service documentation
+# Typical Go service documentation
 
 The site is built with Nextra 4 on Next.js and deployed to GitHub Pages.
 

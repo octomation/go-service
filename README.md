@@ -1,4 +1,4 @@
-[![Go Service][social.preview]][preview.config]
+[![Typical Go service][social.preview]][preview.config]
 
 [![Quality][quality.icon]][quality.page]
 [![Documentation][docs.icon]][docs.page]
@@ -7,7 +7,7 @@
 [![Mirror][mirror.icon]][mirror.page]
 [![Template][template.icon]][template.page]
 
-# 📐 Service
+# 📐 Typical Go service
 
 Template for a typical service written on Go.
 
