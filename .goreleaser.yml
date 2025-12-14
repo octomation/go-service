@@ -17,7 +17,7 @@ archives:
 # Formula (as octopot/indexit and octomation/maintainer). Keep GoReleaser
 # pinned in CI.
 brews:
-  - name: service
+  - name: go-service
     ids: [service]
     # a prerelease tag (vX.Y.Z-rcN) leaves the tap as it is
     skip_upload: auto

@@ -168,7 +168,7 @@ or if you find an issue, [report it][action.issue] first.
 ### Homebrew
 
 ```bash
-$ brew install octolab/tap/service
+$ brew install --formula octolab/tap/go-service
 ```
 
 ### Binary
