@@ -190,6 +190,21 @@ $ egg tools add go.octolab.org/template/service/cmd/client@latest
 $ egg tools add go.octolab.org/template/service/cmd/server@latest
 ```
 
+### The configuration file
+
+Neither the archives of a release nor the Formula include `config.toml`,
+which both binaries read from the current directory, or from the file
+given with `-c`, before any command but `version`, `completion` and the
+help. Take the example of the repository, which listens on 127.0.0.1:
+
+```bash
+$ curl -fsSLO https://raw.githubusercontent.com/octomation/go-service/main/config.toml
+$ server run &
+$ client hello World
+```
+
+`deploy/config.toml` listens on all interfaces, for the container.
+
 ### Shell completions
 
 ```bash
