@@ -10,6 +10,7 @@ export const metadata = {
   title: { default: 'Typical Go service', template: '%s · Typical Go service' },
   description: '📐 Template for a typical service written on Go.',
   metadataBase: new URL(siteUrl),
+  icons: { icon: `${process.env.BASE_PATH || ''}/icon.svg` },
 }
 
 function withExportLinks(items) {
