@@ -29,7 +29,10 @@ func NewClient(cnf *config.Service) *cobra.Command {
 		SilenceErrors: false,
 		SilenceUsage:  true,
 
-		PersistentPreRunE: func(*cobra.Command, []string) error {
+		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
+			if !needsConfig(cmd) {
+				return nil
+			}
 			v.SetConfigFile(path)
 			if err := v.ReadInConfig(); err != nil {
 				return err
