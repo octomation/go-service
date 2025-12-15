@@ -94,3 +94,6 @@ release:
   # the repository comes from the git remote; a prerelease tag (vX.Y.Z-rcN)
   # is published as a prerelease, never as Latest
   prerelease: auto
+  # the heading of the release note on a stable tag, cd.yml passes it; the
+  # tag on a prerelease
+  name_template: '{{ if index .Env "RELEASE_TITLE" }}{{ .Env.RELEASE_TITLE }}{{ else }}{{ .Tag }}{{ end }}'
