@@ -79,9 +79,11 @@ dockers_v2:
     ids: [server]
     images: ['ghcr.io/octomation/go-service']
     tags:
+      # a prerelease is published under its own tag only: empty tags are
+      # skipped, so v1, v1.2 and latest keep pointing to a stable release
       - '{{.Tag}}'
-      - 'v{{.Major}}'
-      - 'v{{.Major}}.{{.Minor}}'
+      - '{{ if not .Prerelease }}v{{.Major}}{{ end }}'
+      - '{{ if not .Prerelease }}v{{.Major}}.{{.Minor}}{{ end }}'
       - '{{ if not .Prerelease }}latest{{ end }}'
     extra_files: [deploy/config.toml, LICENSE]
     labels:
