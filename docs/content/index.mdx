@@ -75,8 +75,10 @@ Not only does it provide a starting point for new projects,
 but it comes equipped with pre-configured ci/cd and inventory.
 
 ```bash
-$ server up &
-$ client call
+$ server run &
+$ client hello World
+Hello, World!
+$ client sign
 ```
 
 ## 🏆 Motivation
@@ -198,9 +200,9 @@ $ client hello World
 ### Shell completions
 
 ```bash
-$ client completion > /path/to/completions/...
+$ client completion zsh > /path/to/completions/_client
 # or
-$ source <(client completion)
+$ source <(client completion bash)
 ```
 
 ## 🏗️ Ecosystem
