@@ -43,10 +43,36 @@ is proven or moved into an issue.
   `tools.yml` and of the `release` job of `ci.yml` are green. Neither image
   was built locally, and `goreleaser check` ran on a workstation only: the
   first runs prove them. A red run goes into an issue with its log.
-- [ ] **On the first stable release after this series**: `cd.yml` publishes
-  the release, the image to `ghcr.io` and the Formula, and the `vanity` job
-  publishes the module. The release moved from a reusable workflow in
-  `ci.yml` to `cd.yml` on the tag.
+- [ ] **On the stable release v1.0.0, tagged by the owner with a signed
+  annotated tag, `git tag -s`, once no pull request of Dependabot is
+  open**: check what the release published, not that its jobs are green:
+  - the GitHub release is titled by the first heading of
+    `docs/content/changelog/v1.0.0.md` and carries the rest of the note as
+    its body;
+  - proxy.golang.org serves `go.octolab.org/template/service@v1.0.0`, and
+    the card of the module on go.octolab.org names that version;
+  - the archives of the release match its `checksums.txt`;
+  - the image in `ghcr.io` has both architectures, linux/amd64 and
+    linux/arm64, under `v1.0.0`, `v1`, `v1.0` and `latest`;
+  - the release pushes the Formula `go-service` to octolab/homebrew-tap,
+    and `brew install --formula octolab/tap/go-service` installs `server`
+    and `client`, whose `server version` and `client version` print 1.0.0
+    outside a directory with `config.toml`.
+
+  The tap refuses a package file without its card and its line in
+  `ownership.yml`, so its checks stay red until both are in: right after the
+  release an owner of the tap runs `describe` of octomation/brew-action for
+  `go-service` and commits the card and the line of `ownership.yml` it
+  writes. The install script comes later, when the workflow Hubs of the
+  Hugs integration is run by hand for v1.0.0. No workflow of this
+  repository announces the release in octolab/changelog: once the
+  announcement is made, check its record, and that the announcement links
+  the GitHub release and the site of the project.
+  Without the credentials of the Releaser app the job `release` of `cd.yml`
+  fails at minting the token of the tap before anything is published, and
+  the job `vanity` is skipped. vanity-action refuses a tag GitHub does not
+  verify. A refused publish goes into an issue with its log; the job reruns
+  alone.
 - [ ] **On the first Nextra release after 4.6.1** (shuding/nextra#4990): move
   the `nextra-theme-docs` override in `docs/package.json` to zod 4.6.6 or
   later, or drop it, and drop the katex and minimatch overrides its own
