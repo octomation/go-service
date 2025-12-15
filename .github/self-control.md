@@ -62,15 +62,6 @@ Overrides in `docs/package.json`:
 | zod | `4.1.12` under `nextra-theme-docs` | **kept vulnerable on purpose**: newer zod breaks Nextra 4.6.1 (shuding/nextra#5036). It validates the repository's own config at build time only; the alert (GHSA-mrhx-c7xc-m3w5) is dismissed as a tolerable risk |
 | @xmldom/xmldom | `^0.9.12` under `speech-rule-engine@4.1.4` | advisories of the version speech-rule-engine asks for |
 
-## Follow-ups to file
-
-- [ ] **The installer at install.octolab.org is out of date**: the script
-  served at `https://install.octolab.org/service` is a godownloader script of
-  2023 that installs `serverctl` and `server`, while the release packs
-  `client` and `server`. Publish it from `cd.yml` with
-  `octomation/install-action`, as octomation/maintainer does, before a stable
-  release points users to it.
-
 ## Checks by occasion
 
 Not open work: what to check each time the occasion comes.

@@ -171,23 +171,13 @@ or if you find an issue, [report it][action.issue] first.
 $ brew install --formula octolab/tap/go-service
 ```
 
-### Binary
-
-```bash
-$ curl -sSf https://install.octolab.org/service | sh -s -- -b ~/.local/bin
-# or
-$ wget -qO- https://install.octolab.org/service | sh -s -- -b ~/.local/bin
-```
-
 ### Source
 
+Install the latest release with Go 1.26 or newer, no checkout needed:
+
 ```bash
-# use standard go tools
-$ go get go.octolab.org/template/service/cmd/client@latest
-$ go get go.octolab.org/template/service/cmd/server@latest
-# or use egg tool
-$ egg tools add go.octolab.org/template/service/cmd/client@latest
-$ egg tools add go.octolab.org/template/service/cmd/server@latest
+$ go install go.octolab.org/template/service/cmd/client@latest
+$ go install go.octolab.org/template/service/cmd/server@latest
 ```
 
 ### The configuration file
