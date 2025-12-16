@@ -14,13 +14,6 @@ is proven or moved into an issue.
   them; a pull request of the `tools` group follows once a tool has a newer
   release that is at least seven days old. Until then `make go-tools-update`
   updates the tools.
-- [ ] **File an issue**: find a replacement for Codecov, whose upload the
-  template no longer runs: a repository made from the template has neither a
-  Codecov project nor its token, so the upload did not work there, and the old
-  step only left the failure in the log of a job that passed. The replacement
-  reports coverage in such a repository without a project or a token of its
-  own, also at the level of a skill in octomation/maintainer. The test job
-  still keeps the coverage report as an artifact.
 - [ ] **On the first release of goreleaser/fileglob that builds with
   github.com/gobwas/glob v1**: return `github.com/goreleaser/goreleaser/v2` to
   the tools module next to golangci-lint and bring the `go-dist-*` targets
@@ -53,24 +46,6 @@ Overrides in `docs/package.json`:
 The update removed integrations that no longer worked. Each item says what
 went and what brings it back, or drops what is left of it.
 
-- [ ] **File an issue: egg**. https://egg.octolab.org/, the site of the egg
-  tool, does not open, and the README and the docs no longer point to egg:
-  their link "Go tools" goes to `tools/go.mod`, and the install of the
-  example with `egg tools add` and the example workflow
-  `.github/integrations/egg/tools.yml` went away. `go-deps-check`,
-  `go-deps-update` and `go-tools-check` of the Makefile still call `egg`
-  when it is on `PATH` and skip it silently when it is not. Decide: bring
-  egg back on top of the `tool` directive of `tools/go.mod` and link its
-  site again, or drop the calls from the Makefile.
-- [ ] **File an issue**: install gh for the tasks of
-  `bin/lib/tools/github.bash` again. `run tools install` fetched gh and gum
-  from install.octolab.org/vendor, which answers 404, so the task and
-  `@install` are gone and the tasks that call `gh workflow` need gh
-  installed by hand. gum is not lost: it is in the `tool` directive of
-  `tools/go.mod` as `charm.land/gum/v2`, and `make tools` puts it into
-  `bin/`. Bring gh back from a source that serves it, such as the releases
-  of cli/cli, or drop the tasks that need it. Proven when `run tools
-  install` on a clean machine puts gh into `bin/` and the tasks run.
 - [ ] **On the release that connects the install hub**: the script of
   `https://install.octolab.org/service`, a godownloader script of 2023, went
   away from the README and the docs, together with `bin/install`, the target
