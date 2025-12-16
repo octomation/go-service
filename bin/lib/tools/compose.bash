@@ -14,9 +14,8 @@
 
 @compose() {
   docker compose \
-    --env-file .env \
     --project-directory "$(@root)" \
-    -f env/docker-compose.yml \
-    -p sparkle \
+    -f "$(@root)/deploy/docker-compose.yml" \
+    -p go-service \
     "${@}"
 }
