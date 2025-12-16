@@ -29,17 +29,10 @@ is proven or moved into an issue.
   one module. Until then goreleaser-action alone builds the release.
 - [ ] **After the release v1.0.0**: the release, its checksums, the image
   under `v1.0.0`, `v1`, `v1.0` and `latest` for both architectures, the
-  module on proxy.golang.org and its card on go.octolab.org are proven.
-  What is left:
-  - the checks of octolab/homebrew-tap are green once an owner of the tap
-    commits the card of `go-service`, its history and its line of
-    `ownership.yml`, which `describe` of octomation/brew-action wrote;
-  - `brew install --formula octolab/tap/go-service` installs `server` and
-    `client`, and `server version` and `client version` print 1.0.0
-    outside a directory with `config.toml`.
-
-  The install script and the announcement in octolab/changelog come with
-  the release that connects the hubs.
+  module on proxy.golang.org, its card on go.octolab.org, the Formula with
+  its card on brew.octolab.org and its install with brew are proven. The
+  install script and the announcement in octolab/changelog come with the
+  release that connects the hubs.
 - [ ] **On the first Nextra release after 4.6.1** (shuding/nextra#4990): move
   the `nextra-theme-docs` override in `docs/package.json` to zod 4.6.6 or
   later, or drop it, and drop the katex and minimatch overrides its own
