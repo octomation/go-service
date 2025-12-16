@@ -14,18 +14,6 @@ is proven or moved into an issue.
   them; a pull request of the `tools` group follows once a tool has a newer
   release that is at least seven days old. Until then `make go-tools-update`
   updates the tools.
-- [ ] **A week after the push of the Dependabot configuration**: the pull
-  requests Dependabot opened before it are closed or replaced by the groups
-  `actions`, `modules`, `docs` and `tools`. What is still open and no longer
-  matches the configuration is closed by hand.
-- [ ] **File an issue**: bring the delivery of the documentation to Cloudflare
-  Pages back as an alternative to GitHub Pages, with
-  `cloudflare/wrangler-action` in place of the removed
-  `cloudflare/pages-action`, and support Vercel as a third target.
-- [ ] **After the first push to main**: the first run of Documentation
-  delivery is green, deploys the Nextra 4 site to GitHub Pages, and
-  `https://go-service.octolab.org/` serves it over HTTPS from the root,
-  without a path prefix.
 - [ ] **File an issue**: find a replacement for Codecov, whose upload the
   template no longer runs: a repository made from the template has neither a
   Codecov project nor its token, so the upload did not work there, and the old
@@ -39,40 +27,19 @@ is proven or moved into an issue.
   back. golangci-lint v2.16.0 requires glob v1.0.0, and fileglob v1.4.1
   imports packages that glob v1 no longer has, so the two do not build in
   one module. Until then goreleaser-action alone builds the release.
-- [ ] **After the push of this series**: the first runs of `ci.deploy.yml`,
-  `tools.yml` and of the `release` job of `ci.yml` are green. Neither image
-  was built locally, and `goreleaser check` ran on a workstation only: the
-  first runs prove them. A red run goes into an issue with its log.
-- [ ] **On the stable release v1.0.0, tagged by the owner with a signed
-  annotated tag, `git tag -s`, once no pull request of Dependabot is
-  open**: check what the release published, not that its jobs are green:
-  - the GitHub release is titled by the first heading of
-    `docs/content/changelog/v1.0.0.md` and carries the rest of the note as
-    its body;
-  - proxy.golang.org serves `go.octolab.org/template/service@v1.0.0`, and
-    the card of the module on go.octolab.org names that version;
-  - the archives of the release match its `checksums.txt`;
-  - the image in `ghcr.io` has both architectures, linux/amd64 and
-    linux/arm64, under `v1.0.0`, `v1`, `v1.0` and `latest`;
-  - the release pushes the Formula `go-service` to octolab/homebrew-tap,
-    and `brew install --formula octolab/tap/go-service` installs `server`
-    and `client`, whose `server version` and `client version` print 1.0.0
+- [ ] **After the release v1.0.0**: the release, its checksums, the image
+  under `v1.0.0`, `v1`, `v1.0` and `latest` for both architectures, the
+  module on proxy.golang.org and its card on go.octolab.org are proven.
+  What is left:
+  - the checks of octolab/homebrew-tap are green once an owner of the tap
+    commits the card of `go-service`, its history and its line of
+    `ownership.yml`, which `describe` of octomation/brew-action wrote;
+  - `brew install --formula octolab/tap/go-service` installs `server` and
+    `client`, and `server version` and `client version` print 1.0.0
     outside a directory with `config.toml`.
 
-  The tap refuses a package file without its card and its line in
-  `ownership.yml`, so its checks stay red until both are in: right after the
-  release an owner of the tap runs `describe` of octomation/brew-action for
-  `go-service` and commits the card and the line of `ownership.yml` it
-  writes. The install script comes later, when the workflow Hubs of the
-  Hugs integration is run by hand for v1.0.0. No workflow of this
-  repository announces the release in octolab/changelog: once the
-  announcement is made, check its record, and that the announcement links
-  the GitHub release and the site of the project.
-  Without the credentials of the Releaser app the job `release` of `cd.yml`
-  fails at minting the token of the tap before anything is published, and
-  the job `vanity` is skipped. vanity-action refuses a tag GitHub does not
-  verify. A refused publish goes into an issue with its log; the job reruns
-  alone.
+  The install script and the announcement in octolab/changelog come with
+  the release that connects the hubs.
 - [ ] **On the first Nextra release after 4.6.1** (shuding/nextra#4990): move
   the `nextra-theme-docs` override in `docs/package.json` to zod 4.6.6 or
   later, or drop it, and drop the katex and minimatch overrides its own
@@ -119,6 +86,11 @@ went and what brings it back, or drops what is left of it.
   docs their `curl … | sh` line back once the hub serves it. Proven when the
   script installs `server` and `client` and `server version` prints the
   version of that release.
+- [ ] **When the brew hub is connected**: link the card of `go-service` on
+  https://brew.octolab.org/, the site of octolab/homebrew-tap, from the
+  README and the docs. They install the Formula with
+  `brew install --formula octolab/tap/go-service` and have never linked the
+  site of the tap.
 
 ## Checks by occasion
 
