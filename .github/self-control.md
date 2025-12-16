@@ -93,30 +93,32 @@ Overrides in `docs/package.json`:
 The update removed integrations that no longer worked. Each item says what
 went and what brings it back, or drops what is left of it.
 
-- [ ] **File an issue: egg**. The example workflow
-  `.github/integrations/egg/tools.yml`, which counted the tools of
-  `tools/tools.go` once a month, and the install with
-  `egg tools add go.octolab.org/template/service/cmd/{client,server}` went
-  away. `go-deps-check` and `go-deps-list` of the Makefile still call `egg`
+- [ ] **File an issue: egg**. https://egg.octolab.org/, the site of the egg
+  tool, does not open, and the README and the docs no longer point to egg:
+  their link "Go tools" goes to `tools/go.mod`, and the install of the
+  example with `egg tools add` and the example workflow
+  `.github/integrations/egg/tools.yml` went away. `go-deps-check`,
+  `go-deps-update` and `go-tools-check` of the Makefile still call `egg`
   when it is on `PATH` and skip it silently when it is not. Decide: bring
-  egg back on top of the `tool` directive of `tools/go.mod`, or drop the
-  calls from the Makefile.
-- [ ] **File an issue: gh**. `run tools` no longer installs gh from
-  install.octolab.org, whose `vendor/gh` answers 404, while
-  `bin/lib/tools/github.bash` still calls `gh` to enable and disable
-  workflows. Name gh as a requirement of that script in the README, or
-  install it again from a source that is served.
-- [ ] **gum comes from `make tools`**. The installer of `vendor/gum` went
-  the same way; gum itself stays in `tools/go.mod` as `charm.land/gum/v2`,
-  and `github.bash` and `protobuf.bash` take it from `bin/` after
-  `source bin/activate`. Remove this item once a run of those scripts in a
-  fresh clone proves it.
+  egg back on top of the `tool` directive of `tools/go.mod` and link its
+  site again, or drop the calls from the Makefile.
+- [ ] **File an issue**: install gh for the tasks of
+  `bin/lib/tools/github.bash` again. `run tools install` fetched gh and gum
+  from install.octolab.org/vendor, which answers 404, so the task and
+  `@install` are gone and the tasks that call `gh workflow` need gh
+  installed by hand. gum is not lost: it is in the `tool` directive of
+  `tools/go.mod` as `charm.land/gum/v2`, and `make tools` puts it into
+  `bin/`. Bring gh back from a source that serves it, such as the releases
+  of cli/cli, or drop the tasks that need it. Proven when `run tools
+  install` on a clean machine puts gh into `bin/` and the tasks run.
 - [ ] **On the release that connects the install hub**: the script of
-  `https://install.octolab.org/service`, a godownloader script of 2023 that
-  answers 404 now, went away with `bin/install`, the target
+  `https://install.octolab.org/service`, a godownloader script of 2023, went
+  away from the README and the docs, together with `bin/install`, the target
   `go-dist-installer` and godownloader itself. Publish the script with
-  `octomation/install-action` from the release, and give the README its
-  `curl … | sh` line back once the hub serves it.
+  `octomation/install-action` from the release, and give the README and the
+  docs their `curl … | sh` line back once the hub serves it. Proven when the
+  script installs `server` and `client` and `server version` prints the
+  version of that release.
 
 ## Checks by occasion
 
