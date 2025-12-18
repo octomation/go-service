@@ -17,6 +17,7 @@ on:
           - Continuous integration
           - Deploy image validation
           - Documentation delivery
+          - Pull request caches cleanup
           - Stale issues cleanup
           - Tools validation
           - Workflow caches cleanup
