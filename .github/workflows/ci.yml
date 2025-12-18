@@ -68,6 +68,8 @@ jobs:
       # workflow, so go-tools-check and go-tools-tidy of fast-check stay out
       - name: Run fast check the state
         run: make go-check go-deps-check go-deps-tidy go-generate git-check
+      - name: Check tool pins
+        run: make tool-pins-check
 
   test:
     name: Testing
