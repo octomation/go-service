@@ -26,7 +26,7 @@ permissions:
 jobs:
   release:
     name: Releasing
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
       packages: write
@@ -156,7 +156,7 @@ jobs:
   notify:
     name: Notifying
     needs: [ release, vanity ]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # success() is false when the vanity job is skipped, on a prerelease or a
     # dispatch
     if: ${{ !cancelled() }}
