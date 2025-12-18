@@ -4,28 +4,36 @@ on:
   pull_request:
     branches: [ main ]
     paths:
+      - '.github/workflows/cd*.yml'
       - '.github/workflows/ci.yml'
       - '.golangci.yml'
+      - 'AGENTS.md'
       - '**.go'
+      - 'README.md'
+      - 'docs/content/changelog/**'
+      - 'docs/public/**'
       - 'go.mod'
       - 'go.sum'
       - 'Makefile'
       - 'Taskfile'
       - '.goreleaser.yml'
-      - '.github/workflows/cd.yml'
 
   push:
     branches: [ main ]
     paths:
+      - '.github/workflows/cd*.yml'
       - '.github/workflows/ci.yml'
       - '.golangci.yml'
+      - 'AGENTS.md'
       - '**.go'
+      - 'README.md'
+      - 'docs/content/changelog/**'
+      - 'docs/public/**'
       - 'go.mod'
       - 'go.sum'
       - 'Makefile'
       - 'Taskfile'
       - '.goreleaser.yml'
-      - '.github/workflows/cd.yml'
 
   schedule:
     - cron: 0 7 1 * * # at 07:00 on day-of-month 1, UTC
@@ -155,9 +163,9 @@ jobs:
 
   notify:
     name: Notifying
-    needs: [ lint, test, release ]
+    needs: [ lint, test, release, hub-check ]
     runs-on: ubuntu-24.04
-    if: github.event_name != 'pull_request' && (failure() || success())
+    if: github.event_name != 'pull_request' && !cancelled()
 
     steps:
       - name: Checkout the repository
@@ -170,3 +178,25 @@ jobs:
           emoji: ⚙️
           channel: ${{ secrets.SLACK_WEBHOOK }}
           success: ${{ ! contains(needs.*.result, 'failure') }}
+
+  # the names in the hubs belong to this repository: a repository made from
+  # the template connects its own with the hub skills and drops this condition
+  hub-check:
+    name: Hubs
+    if: github.repository == 'octomation/go-service'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # hub:check begin
+      # hub:check:brew v1
+      - name: Check brew
+        if: ${{ !cancelled() }}
+        uses: octomation/brew-action@0a5df22ca9608a76a20a15f7a73294629a96e519 # v0.3.0
+        with:
+          command: check
+          catalog-repository: octolab/homebrew-tap
+          name: go-service
+      # /hub:check:brew
+      # hub:check end
