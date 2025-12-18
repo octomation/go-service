@@ -35,16 +35,22 @@ jobs:
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
-      # the note of a stable tag, docs/content/changelog/<tag>.md, gives the
-      # release its title and body, and a note the changelog refuses stops the
-      # release before it is out; a prerelease and a dispatch go without it
+      # the note and the picture pass what the announcement asks before the
+      # release exists, the name of the project is checked against the
+      # changelog, and the note gives the release its title and body; a
+      # prerelease, a dispatch from a branch and a repository made from the
+      # template go without it. Keep note, project, notes-url and kind as in
+      # the job changelog, which a repository made from the template connects
+      # to its own changelog with the skill or deletes, as the secrets of the
+      # organization reach it
       - name: Check the release note
         id: note
-        if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+        if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') && github.repository == 'octomation/go-service'
         uses: octomation/changelog-action@f8c77b1c0667bc560e191a22fac74c1694a422ad # v0.3.1
         with:
           command: check
           source-tag: ${{ github.ref_name }}
+          catalog-repository: octolab/changelog
       - name: Set up Go environment
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -165,7 +171,7 @@ jobs:
 
   notify:
     name: Notifying
-    needs: [ release, vanity, hub ]
+    needs: [ release, vanity, hub, changelog ]
     runs-on: ubuntu-24.04
     # success() is false when the vanity job is skipped, on a prerelease or a
     # dispatch
@@ -182,3 +188,65 @@ jobs:
           emoji: 🚀
           channel: ${{ secrets.SLACK_WEBHOOK }}
           success: ${{ ! contains(needs.*.result, 'failure') }}
+
+  # hub:announce:changelog v1
+  # the announcement of the release: a job of its own after the release, so
+  # that a failure is rerun alone. Without the secrets of the App it warns
+  # and ends green; the token is minted without permission-* inputs and gets
+  # every permission of the App's installation, Variables: read among them,
+  # which the gate PUB_CHANGELOG needs
+  changelog:
+    name: Changelog
+    needs: [ release ]
+    if: ${{ !cancelled() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Check the secrets of the App
+        id: secrets
+        env:
+          OCTOLAB_RELEASER_CLIENT_ID: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
+          OCTOLAB_RELEASER_KEY: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+        shell: bash
+        working-directory: .
+        run: |
+          if [ -n "${OCTOLAB_RELEASER_CLIENT_ID}" ] && [ -n "${OCTOLAB_RELEASER_KEY}" ]; then
+            echo 'ready=true' >> "${GITHUB_OUTPUT}"
+          else
+            echo '::warning title=Changelog::OCTOLAB_RELEASER_CLIENT_ID and OCTOLAB_RELEASER_KEY are not available to this repository; nothing was announced.'
+            echo 'ready=false' >> "${GITHUB_OUTPUT}"
+          fi
+      - name: Mint the token of octolab/changelog
+        if: steps.secrets.outputs.ready == 'true'
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
+          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+          owner: octolab
+          repositories: changelog
+      - name: Announce the release in octolab/changelog
+        if: steps.secrets.outputs.ready == 'true'
+        uses: octomation/changelog-action@f8c77b1c0667bc560e191a22fac74c1694a422ad # v0.3.1
+        with:
+          token: ${{ steps.token.outputs.token }}
+          catalog-repository: octolab/changelog
+          source-tag: ${{ github.ref_name }}
+      - name: Mint the token of octopot/kamil.samigullin.info
+        if: steps.secrets.outputs.ready == 'true'
+        id: token-2
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
+          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+          owner: octopot
+          repositories: kamil.samigullin.info
+      - name: Announce the release in octopot/kamil.samigullin.info
+        if: steps.secrets.outputs.ready == 'true'
+        uses: octomation/changelog-action@f8c77b1c0667bc560e191a22fac74c1694a422ad # v0.3.1
+        with:
+          token: ${{ steps.token-2.outputs.token }}
+          catalog-repository: octopot/kamil.samigullin.info
+          source-tag: ${{ github.ref_name }}
+  # /hub:announce:changelog

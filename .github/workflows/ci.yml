@@ -199,4 +199,31 @@ jobs:
           catalog-repository: octolab/homebrew-tap
           name: go-service
       # /hub:check:brew
+      # hub:check:changelog v1
+      # the newest release note and the picture make the announcement its
+      # release would get; check builds it and refuses what publish would,
+      # and says whether ownership.yml of the changelog holds the name for
+      # this repository, leaves it free, or holds it for another, a refusal
+      - name: Find the newest release note
+        id: changelog-note
+        if: ${{ !cancelled() }}
+        env:
+          NOTE: 'docs/content/changelog/{tag}.md'
+        shell: bash
+        working-directory: .
+        run: |
+          shopt -s nullglob
+          prefix="${NOTE%%\{tag\}*}"
+          suffix="${NOTE#*\{tag\}}"
+          tag="$(for f in ${NOTE//\{tag\}/v*}; do t="${f#"$prefix"}"; t="${t%"$suffix"}"; if [[ "$t" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "$t"; fi; done | sort -V | tail -n 1)"
+          [ -n "$tag" ] || echo "::notice title=Changelog::no release note ${NOTE}; nothing to check"
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+      - name: Check changelog
+        if: ${{ !cancelled() && steps.changelog-note.outputs.tag != '' }}
+        uses: octomation/changelog-action@f8c77b1c0667bc560e191a22fac74c1694a422ad # v0.3.1
+        with:
+          command: check
+          tag: ${{ steps.changelog-note.outputs.tag }}
+          catalog-repository: octolab/changelog
+      # /hub:check:changelog
       # hub:check end
