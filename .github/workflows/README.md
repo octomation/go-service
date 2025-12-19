@@ -148,7 +148,10 @@ flowchart LR
 - Tags release one after the other, so their hub jobs do not race on the
   tap and the image tags. GitHub keeps one waiting run: a third tag pushed
   while a release runs cancels the waiting one, whose tag is then released
-  by a manual run on it.
+  by a manual run on it. A manual run on a tag older than the newest stable
+  one moves `latest`, `vX` and `vX.Y` of the image and the mark Latest of
+  the GitHub releases to it: run the newest stable tag the same way after
+  it, and they come back.
 - The job `changelog` announces a stable release in `octolab/changelog` with
   a token of the App; without the secrets it warns and ends green. Rerun it
   alone when the announcement fails after the release is out. The secrets

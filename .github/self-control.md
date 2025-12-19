@@ -23,32 +23,52 @@ is proven or moved into an issue.
 - [ ] **After the release v1.0.0**: the release, its checksums, the image
   under `v1.0.0`, `v1`, `v1.0` and `latest` for both architectures, the
   module on proxy.golang.org, its card on go.octolab.org, the Formula with
-  its card on brew.octolab.org and its install with brew are proven. The
-  install script and the announcement in octolab/changelog come with the
-  release that connects the hubs.
-- [ ] **On v1.1.0, the first release through the hubs, tagged by the owner
-  once no pull request of Dependabot is open**: check what the release
-  published, not that its jobs are green:
+  its card on brew.octolab.org and its install with brew are proven. What
+  is left: no workflow of this repository announces the release in
+  octolab/changelog and in the changelog of the maker's site,
+  octopot/kamil.samigullin.info: once the announcements are made, check
+  their records, and that each links the GitHub release and the site of
+  the project.
+- [ ] **Before the tag v1.1.0, once the Hugs integration is on main**: run
+  the workflow Hubs by hand for v1.0.0, first to see that it passes, then to
+  see it on the shelves: the card of the Formula `go-service` in
+  octolab/homebrew-tap, the install script in octolab/install and the card
+  of the module in octolab/vanity name v1.0.0 and link each other. Push the
+  commits that point the README and the site to the install script and the
+  card of the Formula, and the note of v1.1.0, only after that run is
+  green, and never while it runs: the install hub serves a script from its
+  first published tag on. A refused publish goes into an issue with its log
+  and holds v1.1.0 back.
+- [ ] **File an issue**: announce a released tag in octolab/changelog and
+  in octopot/kamil.samigullin.info. The
+  job `changelog` of `cd.yml` runs only in the run that releases the tag,
+  and the workflow Hubs does not announce, so v1.0.0, released before the
+  Hugs integration, has no announcement yet, while the run of Hubs for it
+  gives the other cards a link to that announcement.
+- [ ] **On the stable release v1.1.0, tagged by the owner with a signed
+  annotated tag, `git tag -s`, once no pull request of Dependabot is
+  open**: check what the release published, not that its jobs are green:
   - the GitHub release is titled by the first heading of
     `docs/content/changelog/v1.1.0.md` and carries the rest of the note as
     its body;
   - proxy.golang.org serves `go.octolab.org/template/service@v1.1.0`, and
     the card of the module on go.octolab.org names that version;
-  - octolab/changelog announces the release, its record links the GitHub
-    release and the site of the project, and the banner of the site links
-    the GitHub release;
-  - the archives of the release match its `checksums.txt`, the Formula
-    `go-service` of octolab/homebrew-tap and the install script of
-    install.octolab.org each install `server` and `client`, and
-    `server version` and `client version` print 1.1.0 outside a directory
-    with `config.toml`;
+  - the archives of the release match its `checksums.txt`; the Formula
+    `go-service` that the job `hub` publishes to octolab/homebrew-tap and
+    the install script of install.octolab.org each install `server` and
+    `client`, and `server version` and `client version` print 1.1.0
+    outside a directory with `config.toml`;
   - the image in `ghcr.io` has both architectures, linux/amd64 and
-    linux/arm64.
+    linux/arm64, under `v1.1.0`, `v1`, `v1.1` and `latest`;
+  - octolab/changelog and octopot/kamil.samigullin.info announce the
+    release, and each record links the GitHub release and the site of the
+    project.
 
   Without the credentials of the Releaser app the jobs `changelog` and
   `install` end green and publish nothing, and the jobs `brew` and `vanity`
-  fail at minting their tokens: look at the records in the showcases. A
-  refused publish goes into an issue with its log; the job reruns alone.
+  fail at minting their tokens. vanity-action and changelog-action refuse a
+  tag GitHub does not verify. A refused publish goes into an issue with its
+  log; the job reruns alone.
 - [ ] **When octolab/hugs#94 is released**: run connect of the hub skills
   again and drop what the template keeps by hand outside their regions: the
   condition on `github.repository` of the job `hub` and of the step that
@@ -109,19 +129,26 @@ went and what brings it back, or drops what is left of it.
   `brew install --formula octolab/tap/go-service` and have never linked the
   site of the tap.
 
-## Waiting for a decision
-
-- [ ] **Publishing the example binaries**: whether a stable release of the
-  template publishes its example binaries to octolab/homebrew-tap and
-  octolab/install for real, so that every release proves the whole chain, or
-  only rehearses them, as octolab/hugs#95 proposes. Until it is decided, a
-  stable tag publishes the Formula `go-service` and the install script for
-  real: the repository is admitted to both hubs. To rehearse, wait for the
-  release of #95 and run connect of the brew and install skills again.
-
 ## Checks by occasion
 
 Not open work: what to check each time the occasion comes.
+
+### After a manual run of Continuous delivery on an older tag
+
+- [ ] **Run the newest stable tag the same way**: GoReleaser moved
+  `latest`, `vX` and `vX.Y` of the image and the mark Latest of the GitHub
+  releases to the older tag, and the run on the newest one moves them back.
+  Proven when `latest` of the image and the Latest release name the newest
+  stable tag.
+
+### After the job brew of the workflow Hubs fails on a release
+
+- [ ] **Run the workflow Hubs by hand for the tag within 30 days of the
+  release and before the first cleanup of the runs at least 7 days after
+  it**, at 06:00 UTC on day 2 of the month: the Formula is the artifact
+  `homebrew` of the release run, which lives 30 days, and the scheduled
+  cleanup deletes the runs older than 7 days with their artifacts. Proven
+  when the job brew of that run is green.
 
 ### After Dependabot fails or a security alert opens
 
