@@ -66,6 +66,7 @@ jobs:
           tag: ${{ needs.tag.outputs.tag }}
           catalog-repository: octolab/changelog
           link-file: .hub-links/changelog.json
+          notes-url: https://go-service.octolab.org/changelog/{tag}/
       # /hub:link:changelog
       # hub:link:install v1
       - name: Link install

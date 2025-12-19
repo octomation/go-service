@@ -225,6 +225,7 @@ jobs:
           command: check
           tag: ${{ steps.changelog-note.outputs.tag }}
           catalog-repository: octolab/changelog
+          notes-url: https://go-service.octolab.org/changelog/{tag}/
       # /hub:check:changelog
       # hub:check:install v1
       - name: Check install

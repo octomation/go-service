@@ -38,7 +38,8 @@ jobs:
         with: { fetch-depth: 0, persist-credentials: false }
       # the note of a stable tag, docs/content/changelog/<tag>.md, gives the
       # release its title and body, and a note the changelog refuses stops the
-      # release before it is out; a prerelease and a dispatch go without it.
+      # release before it is out; a prerelease and a dispatch on a branch go
+      # without it.
       # The step is kept by hand, without the markers of the region
       # hub:release:changelog: its condition differs from the step the
       # changelog skill writes
@@ -49,6 +50,7 @@ jobs:
         with:
           command: check
           source-tag: ${{ github.ref_name }}
+          notes-url: https://go-service.octolab.org/changelog/{tag}/
       - name: Set up Go environment
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -181,6 +183,7 @@ jobs:
           token: ${{ steps.token.outputs.token }}
           catalog-repository: octolab/changelog
           source-tag: ${{ github.ref_name }}
+          notes-url: https://go-service.octolab.org/changelog/{tag}/
       - name: Mint the token of octopot/kamil.samigullin.info
         if: steps.secrets.outputs.ready == 'true'
         id: token-2
@@ -197,4 +200,5 @@ jobs:
           token: ${{ steps.token-2.outputs.token }}
           catalog-repository: octopot/kamil.samigullin.info
           source-tag: ${{ github.ref_name }}
+          notes-url: https://go-service.octolab.org/changelog/{tag}/
   # /hub:announce:changelog
