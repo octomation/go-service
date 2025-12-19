@@ -64,3 +64,15 @@ Each stable release announces itself in the changelog `octolab/changelog` and in
 - An announcement is written once: a rerun of the same release leaves it as it is; it writes a commit only to claim the name in the changelog's `ownership.yml` when the name has no line there yet. When the announcement fails after the release is out, rerun the job `changelog` alone.
 - When the announcement is refused because the changelog does not admit this repository, its message carries the command for an owner of the changelog's organization (`PUB_CHANGELOG`, one key per repository, whatever projects it announces). Once it has run, rerun the failed job. When it is refused because the name is held by another repository in the changelog's `ownership.yml`, set the input `project` to another name, or ask a maintainer of the changelog to move the line.
 <!-- /hub:changelog -->
+
+<!-- hub:install v1 -->
+### Install script
+
+The release publishes this project's `install.sh` to the install hub with `octomation/install-action`: the job `install` of `.github/workflows/cd.hub.yml` (`command: publish`), after the step `Link install` wrote the facts of the card for the other hubs (`.hub-links/install.json`). The hub serves the script from its own site.
+
+- Keep `.goreleaser.yml` at `version: 2`, with one archive layout from release to release. The action makes the script from `.goreleaser.yml` at the tag and checks every archive against the assets and the checksums file of the published release: keep the checksums file in the release.
+- Set inputs only when needed, the same in `check`, `link` and `publish`: `since` (the oldest release the script installs), `version-command` (one of the binaries and plain arguments that print the version, such as `<binary> version`), `notice` (one line the hub shows by the command).
+- `check` runs in CI (`hub-check`), with `catalog-repository`: it says whether the installer name is this repository's in the hub's `ownership.yml`, free (the first publication claims it), or held by another repository, a refusal. `version-command` is run only by a local check on a snapshot: `goreleaser release --snapshot --clean`, then `npx -y github:octomation/install-action#c6dd7d69429b2f4bfb6d6397e24e17f6bab6e5d8 preview --path . --dist dist # v0.4.0` with the same inputs.
+- Publishing a released tag again (the `Hubs` workflow by hand, with the tag; empty is the latest stable release) rewrites the record from the repository as it is now; an older tag adds its version to the hub's history and leaves the current script as it is.
+- When `publish` is refused because the hub does not admit this repository, its message carries the command for an owner of the hub's organization (`PUB_INSTALL`, one key per repository, whatever installers it publishes). Once it has run, rerun the failed job. When it is refused because the installer name is held by another repository in the hub's `ownership.yml`, set the input `name` to another name, or ask a maintainer of the hub to move the line.
+<!-- /hub:install -->
