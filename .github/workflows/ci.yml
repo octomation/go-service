@@ -235,4 +235,22 @@ jobs:
           catalog-repository: octolab/install
           version-command: server version
       # /hub:check:install
+      # hub:check:vanity v1
+      # without a tag, check takes the patch after the latest stable tag;
+      # without the catalog token the admission is not checked, and said so
+      - name: Set up Go for vanity
+        if: ${{ !cancelled() }}
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Check vanity
+        if: ${{ !cancelled() }}
+        uses: octomation/vanity-action@45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d # v0.3.0
+        with:
+          command: check
+          catalog-repository: octolab/vanity
+          packages: all
+          # name: ecosystem/tablo # when the repository name is taken or doesn't fit
+      # /hub:check:vanity
       # hub:check end

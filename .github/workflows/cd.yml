@@ -105,57 +105,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  # a job of its own: if publishing fails after the release is out, rerun
-  # only this job; the catalog keeps stable releases only
-  vanity:
-    name: Publishing the module
-    needs: [ release ]
-    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-
-    steps:
-      # without the Releaser credentials (a project generated from a template,
-      # a private repository on the Free plan) warn and end successfully
-      - name: Check the Releaser credentials
-        id: preflight
-        env:
-          OCTOLAB_RELEASER_CLIENT_ID: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
-          OCTOLAB_RELEASER_KEY: ${{ secrets.OCTOLAB_RELEASER_KEY }}
-        run: |
-          if [ -n "${OCTOLAB_RELEASER_CLIENT_ID}" ] && [ -n "${OCTOLAB_RELEASER_KEY}" ]; then
-            echo 'ready=true' >> "${GITHUB_OUTPUT}"
-          else
-            echo '::warning title=Vanity::OCTOLAB_RELEASER_CLIENT_ID and OCTOLAB_RELEASER_KEY are not available to this repository; set them as organization or repository secrets to publish the module to go.octolab.org. Nothing was published.'
-            echo 'ready=false' >> "${GITHUB_OUTPUT}"
-          fi
-      - name: Checkout the repository
-        if: steps.preflight.outputs.ready == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
-      - name: Set up Go environment
-        if: steps.preflight.outputs.ready == 'true'
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with: { go-version: 1.27.x, cache: false }
-      - name: Mint the catalog token
-        if: steps.preflight.outputs.ready == 'true'
-        id: catalog
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
-          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
-          owner: octolab
-          repositories: vanity
-      - name: Publish the module to go.octolab.org
-        if: steps.preflight.outputs.ready == 'true'
-        uses: octomation/vanity-action@45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d # v0.3.0
-        with:
-          token: ${{ steps.catalog.outputs.token }}
-          catalog-repository: octolab/vanity
-          packages: all
-          tag: ${{ github.ref_name }}
-
   # the showcases of Hugs: cd.hub.yml publishes the release to each of them;
   # the hubs publish stable tags only, a prerelease has no Formula to keep;
   # the names in the hubs belong to this repository: a repository made from
@@ -171,10 +120,11 @@ jobs:
 
   notify:
     name: Notifying
-    needs: [ release, vanity, hub, changelog ]
+    needs: [ release, hub, changelog ]
     runs-on: ubuntu-24.04
-    # success() is false when the vanity job is skipped, on a prerelease or a
-    # dispatch
+    # success() is false when a job it needs is skipped: hub and changelog
+    # on a dispatch from a branch, hub on a prerelease and in a repository
+    # made from the template
     if: ${{ !cancelled() }}
 
     steps:
