@@ -26,6 +26,44 @@ is proven or moved into an issue.
   its card on brew.octolab.org and its install with brew are proven. The
   install script and the announcement in octolab/changelog come with the
   release that connects the hubs.
+- [ ] **On v1.1.0, the first release through the hubs, tagged by the owner
+  once no pull request of Dependabot is open**: check what the release
+  published, not that its jobs are green:
+  - the GitHub release is titled by the first heading of
+    `docs/content/changelog/v1.1.0.md` and carries the rest of the note as
+    its body;
+  - proxy.golang.org serves `go.octolab.org/template/service@v1.1.0`, and
+    the card of the module on go.octolab.org names that version;
+  - octolab/changelog announces the release, its record links the GitHub
+    release and the site of the project, and the banner of the site links
+    the GitHub release;
+  - the archives of the release match its `checksums.txt`, the Formula
+    `go-service` of octolab/homebrew-tap and the install script of
+    install.octolab.org each install `server` and `client`, and
+    `server version` and `client version` print 1.1.0 outside a directory
+    with `config.toml`;
+  - the image in `ghcr.io` has both architectures, linux/amd64 and
+    linux/arm64.
+
+  Without the credentials of the Releaser app the jobs `changelog` and
+  `install` end green and publish nothing, and the jobs `brew` and `vanity`
+  fail at minting their tokens: look at the records in the showcases. A
+  refused publish goes into an issue with its log; the job reruns alone.
+- [ ] **When octolab/hugs#94 is released**: run connect of the hub skills
+  again and drop what the template keeps by hand outside their regions: the
+  condition on `github.repository` of the job `hub` and of the steps that
+  check the release note and keep the Formula in `cd.yml`, and of the job
+  `hub-check` in `ci.yml`. Proven when the skills write the condition
+  themselves and report the regions up to date.
+- [ ] **When octomation/changelog-action#10 is released**: run connect of
+  the changelog skill again and drop what the release workflow keeps by
+  hand: the glob `.github/workflows/cd*.yml` that the paths filters of
+  `ci.yml` keep in place of the names of the release workflows, and the
+  step "Check the release note" of the job `release` in `cd.yml`, which
+  gives GoReleaser the title and the body of the note. The step keeps its
+  condition on `github.repository` until octolab/hugs#94 is released.
+  Proven when connect accepts the names, writes the step or hands it over,
+  and reports the workflows up to date.
 - [ ] **On the first Nextra release after 4.6.1** (shuding/nextra#4990): move
   the `nextra-theme-docs` override in `docs/package.json` to zod 4.6.6 or
   later, or drop it, and drop the katex and minimatch overrides its own
@@ -59,6 +97,16 @@ went and what brings it back, or drops what is left of it.
   README and the docs. They install the Formula with
   `brew install --formula octolab/tap/go-service` and have never linked the
   site of the tap.
+
+## Waiting for a decision
+
+- [ ] **Publishing the example binaries**: whether a stable release of the
+  template publishes its example binaries to octolab/homebrew-tap and
+  octolab/install for real, so that every release proves the whole chain, or
+  only rehearses them, as octolab/hugs#95 proposes. Until it is decided, a
+  stable tag publishes the Formula `go-service` and the install script for
+  real: the repository is admitted to both hubs. To rehearse, wait for the
+  release of #95 and run connect of the brew and install skills again.
 
 ## Checks by occasion
 
