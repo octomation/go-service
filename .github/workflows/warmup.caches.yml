@@ -80,7 +80,7 @@ jobs:
 
   notify:
     name: Notifying
-    needs: [ deps, tools ]
+    needs: [ deps, docs, tools ]
     runs-on: ubuntu-24.04
     if: failure() || success()
 
