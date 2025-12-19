@@ -117,7 +117,7 @@ jobs:
         run: |
           make client install
           make server install
-          [ $(ls bin/linux/*/* | wc -l) = 2 ]
+          [ "$(find bin/linux -mindepth 2 -type f | wc -l)" = 2 ]
 
   # cd.yml runs GoReleaser on a tag: a broken config must fail here first
   release:

@@ -34,23 +34,20 @@ jobs:
     steps:
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { fetch-depth: 0 }
-      # the note and the picture pass what the announcement asks before the
-      # release exists, the name of the project is checked against the
-      # changelog, and the note gives the release its title and body; a
-      # prerelease, a dispatch from a branch and a repository made from the
-      # template go without it. Keep note, project, notes-url and kind as in
-      # the job changelog, which a repository made from the template connects
-      # to its own changelog with the skill or deletes, as the secrets of the
-      # organization reach it
+        with: { fetch-depth: 0, persist-credentials: false }
+      # the note of a stable tag, docs/content/changelog/<tag>.md, gives the
+      # release its title and body, and a note the changelog refuses stops the
+      # release before it is out; a prerelease and a dispatch go without it.
+      # The step is kept by hand, without the markers of the region
+      # hub:release:changelog: its condition differs from the step the
+      # changelog skill writes
       - name: Check the release note
         id: note
-        if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') && github.repository == 'octomation/go-service'
+        if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
         uses: octomation/changelog-action@f8c77b1c0667bc560e191a22fac74c1694a422ad # v0.3.1
         with:
           command: check
           source-tag: ${{ github.ref_name }}
-          catalog-repository: octolab/changelog
       - name: Set up Go environment
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:

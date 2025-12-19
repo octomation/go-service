@@ -3,7 +3,7 @@
 | Workflow | Name | Runs on | Does |
 | --- | --- | --- | --- |
 | [ci](#ci) | Continuous integration | PR and push to main (Go files, `go.mod`, `Makefile`, `Taskfile`, lint and release config, the cd workflows, `AGENTS.md`, `README.md`, release notes, `docs/public/`), monthly, manual | Lint, release checks, tool pins, tests with coverage, the release config, the checks of the hubs |
-| [cd](#cd) | Continuous delivery | `vX.Y.Z` tag, manual | Check and test the tag, publish the GitHub release and the image, announce it in the changelog, call the hubs |
+| [cd](#cd) | Continuous delivery | `v*` tag, manual | Check and test the tag, publish the GitHub release and the image, announce it in the changelog, call the hubs |
 | [hubs](#hubs) | Hubs | called by cd, manual | Link and publish the release to the hubs |
 | [deploy](#deploy) | Deploy image validation | PR and push to main (`Dockerfile`, `deploy/`, `go.mod`, `go.sum`) | Build both images |
 | [docs](#docs) | Documentation delivery | PR and push to main (`docs/`, `Taskfile`, `bin/lib/`, the local actions), monthly, manual, reusable | Build the site; deploy it to Pages from main |
@@ -125,7 +125,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  tag([push vX.Y.Z tag]) --> release[release: the note, checks and tests, GoReleaser, image, Formula artifact]
+  tag([push v* tag]) --> release[release: the note, checks and tests, GoReleaser, image, Formula artifact]
   release --> changelog[changelog: announce in octolab/changelog]
   release --> hub[hub: call cd.hub.yml]
   release & hub & changelog --> notify[notify]
@@ -140,8 +140,12 @@ flowchart LR
   and body. Then it runs the release checks and the tests, and GoReleaser:
   the GitHub release with the archives of `client` and `server`, the image
   in `ghcr.io`, and the Formula `go-service`, kept as the artifact
-  `homebrew` on a stable tag. Tags release one after the other; a dispatch
-  on a branch builds a snapshot and publishes nothing.
+  `homebrew` on a stable tag. A prerelease tag such as `vX.Y.Z-rc.1` is
+  published as a prerelease titled by the tag, its image goes to `ghcr.io`
+  under that tag only, so `latest`, `vX` and `vX.Y` stay on the stable
+  release, and neither the changelog nor the hubs get it. Tags release one
+  after the other; a dispatch on a branch builds a snapshot and publishes
+  nothing.
 - The job `changelog` announces a stable release in `octolab/changelog` with
   a token of the App; without the secrets it warns and ends green. Rerun it
   alone when the announcement fails after the release is out. The secrets
@@ -149,8 +153,7 @@ flowchart LR
   from the template there connects its own changelog with the skill or
   deletes the job, or the job fails after the release.
 - The job `hub` calls [cd.hub.yml](cd.hub.yml) with a stable tag, in this
-  repository only, as hub-check of ci does; the note check of `release`
-  runs in this repository only too.
+  repository only, as hub-check of ci does.
 - The regions of the hub skills are rewritten on every run of a skill; edit
   outside them only.
 
