@@ -122,6 +122,10 @@ or if you find an issue, [report it][action.issue] first.
 1. [GitHub Actions](https://github.com/features/actions).
 2. [GitHub Pages](https://pages.github.com/).
 3. [Dependabot](https://github.com/dependabot).
+4. The hubs of OctoLab: [go.octolab.org](https://go.octolab.org/),
+[the Homebrew tap](https://github.com/octolab/homebrew-tap),
+[install.octolab.org](https://install.octolab.org/) and
+[changelog.octolab.org](https://changelog.octolab.org/).
 
 ### Included
 
@@ -133,7 +137,6 @@ or if you find an issue, [report it][action.issue] first.
    - [goimports](https://goimports.octolab.org/)
    - [golangci-lint](https://golangci-lint.octolab.org/)
    - [govulncheck](https://github.com/golang/vuln)
-   - [goreleaser](https://goreleaser.com/)
    - [protobuf](https://protobuf.dev/)
    - [buf](https://buf.build/)
    - [grpc](https://grpc.io/)
@@ -162,8 +165,7 @@ or if you find an issue, [report it][action.issue] first.
 3. [Graphite](https://graphite.dev/) (git workflow).
 4. [Qodana](https://qodana.cloud/) (code quality).
 5. [SonarCloud](https://sonarcloud.io/) (code quality).
-6. [Vanity URL](https://vanity.octolab.org/) (canonical import path).
-7. [Vercel](https://vercel.com/) (docs hosting).
+6. [Vercel](https://vercel.com/) (docs hosting).
 
 ## 🛬 Installation
 
@@ -218,13 +220,14 @@ $ source <(client completion bash)
 
 ### Impact
 
+- https://github.com/octolab/changelog
 - https://github.com/octolab/homebrew-tap
+- https://github.com/octolab/install
+- https://github.com/octolab/vanity
 - https://github.com/octomation/app
-- https://github.com/octomation/install
 - https://github.com/octomation/maintainer
 - https://github.com/octomation/makefiles
 - https://github.com/octomation/taskfiles
-- https://github.com/octomation/vanity
 
 ### Output
 
