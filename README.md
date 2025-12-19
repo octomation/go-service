@@ -175,6 +175,24 @@ or if you find an issue, [report it][action.issue] first.
 $ brew install --formula octolab/tap/go-service
 ```
 
+The Formula and its card are on [brew.octolab.org](https://brew.octolab.org/catalog/go-service/).
+
+### Binary
+
+```bash
+$ curl -sSf https://install.octolab.org/go-service | sh
+# or
+$ wget -qO- https://install.octolab.org/go-service | sh
+```
+
+The script installs `server` and `client` of the latest release into `./bin`. Pass `-b` to choose another directory and a tag to pin the version:
+
+```bash
+$ curl -sSf https://install.octolab.org/go-service | sh -s -- -b ~/.local/bin v1.0.0
+```
+
+> Don't forget about [security](https://www.idontplaydarts.com/2016/04/detecting-curl-pipe-bash-server-side/).
+
 ### Source
 
 Install the latest release with Go 1.26 or newer, no checkout needed:
