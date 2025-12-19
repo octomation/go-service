@@ -304,7 +304,7 @@ It has no `notify` job, as it runs on every closed PR.
 
 ## runs
 
-[cleanup.runs.yml](cleanup.runs.yml) deletes completed workflow runs, without age or count retention.
+[cleanup.runs.yml](cleanup.runs.yml) deletes completed workflow runs, without count retention. A scheduled run keeps the runs of the last 7 days, so the artifact with the Formula of a fresh release outlives it; a manual run keeps none.
 
 ```mermaid
 flowchart LR
