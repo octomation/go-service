@@ -14,8 +14,9 @@ on:
 
 # tags release one after the other: they would race on the tap commit and on
 # the image tags; GitHub keeps one waiting run per group, so a third tag pushed
-# meanwhile replaces the waiting one and has to be dispatched again; a snapshot
-# of a branch publishes nothing and waits for nobody
+# meanwhile cancels the waiting one, whose tag has to be dispatched again; a
+# snapshot of a branch publishes nothing and waits only for a snapshot of the
+# same branch
 concurrency:
   group: ${{ startsWith(github.ref, 'refs/tags/v') && 'release' || format('snapshot-{0}', github.ref) }}
   cancel-in-progress: false
@@ -103,7 +104,7 @@ jobs:
           retention-days: 30
 
   # the showcases of Hugs: cd.hub.yml publishes the release to each of them;
-  # the hubs publish stable tags only, a prerelease has no Formula to keep;
+  # the hubs publish stable tags only, a prerelease keeps no Formula;
   # the names in the hubs belong to this repository: a repository made from
   # the template connects its own with the hub skills and drops the last
   # condition

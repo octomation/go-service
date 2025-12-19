@@ -143,9 +143,12 @@ flowchart LR
   `homebrew` on a stable tag. A prerelease tag such as `vX.Y.Z-rc.1` is
   published as a prerelease titled by the tag, its image goes to `ghcr.io`
   under that tag only, so `latest`, `vX` and `vX.Y` stay on the stable
-  release, and neither the changelog nor the hubs get it. Tags release one
-  after the other; a dispatch on a branch builds a snapshot and publishes
-  nothing.
+  release, and neither the changelog nor the hubs get it. A dispatch on a
+  branch builds a snapshot and publishes nothing.
+- Tags release one after the other, so their hub jobs do not race on the
+  tap and the image tags. GitHub keeps one waiting run: a third tag pushed
+  while a release runs cancels the waiting one, whose tag is then released
+  by a manual run on it.
 - The job `changelog` announces a stable release in `octolab/changelog` with
   a token of the App; without the secrets it warns and ends green. Rerun it
   alone when the announcement fails after the release is out. The secrets
