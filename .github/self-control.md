@@ -20,55 +20,19 @@ is proven or moved into an issue.
   back. golangci-lint v2.16.0 requires glob v1.0.0, and fileglob v1.4.1
   imports packages that glob v1 no longer has, so the two do not build in
   one module. Until then goreleaser-action alone builds the release.
-- [ ] **After the release v1.0.0**: the release, its checksums, the image
-  under `v1.0.0`, `v1`, `v1.0` and `latest` for both architectures, the
-  module on proxy.golang.org, its card on go.octolab.org, the Formula with
-  its card on brew.octolab.org and its install with brew are proven. What
-  is left: no workflow of this repository announces the release in
-  octolab/changelog and in the changelog of the maker's site,
-  octopot/kamil.samigullin.info: once the announcements are made, check
-  their records, and that each links the GitHub release and the site of
-  the project.
-- [ ] **Before the tag v1.1.0, once the Hugs integration is on main**: run
-  the workflow Hubs by hand for v1.0.0, first to see that it passes, then to
-  see it on the shelves: the card of the Formula `go-service` in
-  octolab/homebrew-tap, the install script in octolab/install and the card
-  of the module in octolab/vanity name v1.0.0 and link each other. Push the
-  commits that point the README and the site to the install script and the
-  card of the Formula, and the note of v1.1.0, only after that run is
-  green, and never while it runs: the install hub serves a script from its
-  first published tag on. A refused publish goes into an issue with its log
-  and holds v1.1.0 back.
 - [ ] **File an issue**: announce a released tag in octolab/changelog and
   in octopot/kamil.samigullin.info. The
   job `changelog` of `cd.yml` runs only in the run that releases the tag,
-  and the workflow Hubs does not announce, so v1.0.0, released before the
-  Hugs integration, has no announcement yet, while the run of Hubs for it
-  gives the other cards a link to that announcement.
-- [ ] **On the stable release v1.1.0, tagged by the owner with a signed
-  annotated tag, `git tag -s`, once no pull request of Dependabot is
-  open**: check what the release published, not that its jobs are green:
-  - the GitHub release is titled by the first heading of
-    `docs/content/changelog/v1.1.0.md` and carries the rest of the note as
-    its body;
-  - proxy.golang.org serves `go.octolab.org/template/service@v1.1.0`, and
-    the card of the module on go.octolab.org names that version;
-  - the archives of the release match its `checksums.txt`; the Formula
-    `go-service` that the job `hub` publishes to octolab/homebrew-tap and
-    the install script of install.octolab.org each install `server` and
-    `client`, and `server version` and `client version` print 1.1.0
-    outside a directory with `config.toml`;
-  - the image in `ghcr.io` has both architectures, linux/amd64 and
-    linux/arm64, under `v1.1.0`, `v1`, `v1.1` and `latest`;
-  - octolab/changelog and octopot/kamil.samigullin.info announce the
-    release, and each record links the GitHub release and the site of the
-    project.
-
-  Without the credentials of the Releaser app the jobs `changelog` and
-  `install` end green and publish nothing, and the jobs `brew` and `vanity`
-  fail at minting their tokens. vanity-action and changelog-action refuse a
-  tag GitHub does not verify. A refused publish goes into an issue with its
-  log; the job reruns alone.
+  and the workflow Hubs does not announce, so a tag released before the
+  Hugs integration, such as v1.0.0, is announced only by a commit made by
+  hand in each changelog, while the run of Hubs for it gives the other
+  cards a link to that announcement.
+- [ ] **Install the Formula of v1.1.0 with brew**: `brew install
+  octolab/tap/go-service`, then `server version` and `client version`
+  print 1.1.0 outside a directory with `config.toml`. The Formula in
+  octolab/homebrew-tap names v1.1.0, installs `server` and `client`, and
+  its checksums match the release, but it was not installed. A failed
+  install goes into an issue with its output.
 - [ ] **When octolab/hugs#94 is released**: run connect of the hub skills
   again and drop what the template keeps by hand outside their regions: the
   condition on `github.repository` of the job `hub` and of the step that
