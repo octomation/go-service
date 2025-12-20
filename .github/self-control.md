@@ -27,12 +27,6 @@ is proven or moved into an issue.
   Hugs integration, such as v1.0.0, is announced only by a commit made by
   hand in each changelog, while the run of Hubs for it gives the other
   cards a link to that announcement.
-- [ ] **Install the Formula of v1.1.0 with brew**: `brew install
-  octolab/tap/go-service`, then `server version` and `client version`
-  print 1.1.0 outside a directory with `config.toml`. The Formula in
-  octolab/homebrew-tap names v1.1.0, installs `server` and `client`, and
-  its checksums match the release, but it was not installed. A failed
-  install goes into an issue with its output.
 - [ ] **When octolab/hugs#94 is released**: run connect of the hub skills
   again and drop what the template keeps by hand outside their regions: the
   condition on `github.repository` of the job `hub` and of the step that
@@ -53,13 +47,15 @@ is proven or moved into an issue.
   ranges cover. Proven when `npm audit` in `docs/` is clean and the site
   builds.
 - [ ] **After the first scheduled runs of the maintenance workflows**: the
-  stale issues cleanup, the pull request caches cleanup and the repository
-  doctor (daily at 06:00 UTC), the caches cleanup (day 1 of each month) with
-  the caches warmup that follows it, and the runs cleanup (day 2) finish
-  green. Proven by their first runs on schedule; a red one is fixed in its
-  workflow. Read the logs of the other workflows before day 2: the runs
-  cleanup deletes the runs of every workflow older than 7 days, as it keeps
-  no minimum.
+  stale issues cleanup and the pull request caches cleanup (daily at 06:00
+  UTC), the caches cleanup (day 1 of each month) with the caches warmup
+  that follows it, and the runs cleanup (day 2) finish green. Proven by
+  their first runs on schedule; a red one is fixed in its workflow. The
+  repository doctor is proven by a run by hand that passed every check and
+  minted every token of the hubs; its first scheduled run is not awaited.
+  Read the logs of the other workflows before day 2: the runs cleanup
+  deletes the runs of every workflow older than 7 days, as it keeps no
+  minimum.
 - [ ] **File an issue**: find a replacement for CodeClimate, which the
   template no longer uses, to report the quality of the code, also at the
   level of a skill in octomation/maintainer, so that every repository made
