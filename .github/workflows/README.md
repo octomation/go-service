@@ -3,8 +3,8 @@
 | Workflow | Name | Runs on | Does |
 | --- | --- | --- | --- |
 | [ci](#ci) | Continuous integration | PR and push to main (Go files, `go.mod`, `Makefile`, `Taskfile`, lint and release config, the cd workflows, `AGENTS.md`, `README.md`, release notes, `docs/public/`), monthly, manual | Lint, release checks, tool pins, tests with coverage, the release config, the checks of the hubs |
-| [cd](#cd) | Continuous delivery | `v*` tag, manual | Check and test the tag, publish the GitHub release and the image, announce it in the changelog, call the hubs |
-| [hubs](#hubs) | Hubs | called by cd, manual | Link and publish the release to the hubs |
+| [cd](#cd) | Continuous delivery | `v*` tag, manual | Check and test the tag, publish the GitHub release and the image, call the hubs |
+| [hubs](#hubs) | Hubs | called by cd, manual | Link and publish the release to the hubs, announce it in the changelogs |
 | [deploy](#deploy) | Deploy image validation | PR and push to main (`Dockerfile`, `deploy/`, `go.mod`, `go.sum`) | Build both images |
 | [docs](#docs) | Documentation delivery | PR and push to main (`docs/`, `Taskfile`, `bin/lib/`, the local actions), monthly, manual, reusable | Build the site; deploy it to Pages from main |
 | [tools](#tools) | Tools validation | PR and push to main (`tools/`, `Makefile`, the workflows, local actions and scripts, `go.mod`, `README.md`, `docs/content/`), monthly, manual | Install the tools module, check generated code, tool pins and tool vulnerabilities |
@@ -25,8 +25,8 @@ flowchart LR
   cron([schedule]) --> ci & docs & tools & doctor & caches & runs & stale & pulls
   caches -- completed --> warmup
   dev -- PR closed --> pulls
-  cd --> release[(GitHub release)] & image[(ghcr.io image)] & changelog[(octolab/changelog)]
-  cd --> hubs --> brew[(octolab/homebrew-tap)] & install[(octolab/install)] & vanity[(octolab/vanity)]
+  cd --> release[(GitHub release)] & image[(ghcr.io image)]
+  cd --> hubs --> brew[(octolab/homebrew-tap)] & changelog[(octolab/changelog)] & maker[(octopot/kamil.samigullin.info)] & install[(octolab/install)] & vanity[(octolab/vanity)]
   docs --> pages[(GitHub Pages)]
 ```
 
@@ -56,8 +56,8 @@ flowchart LR
 
 | Secret | Used by | Purpose |
 | --- | --- | --- |
-| `OCTOLAB_RELEASER_CLIENT_ID` | cd, hubs, doctor | Client ID of the GitHub App "OctoLab Releaser" that writes to the hubs |
-| `OCTOLAB_RELEASER_KEY` | cd, hubs, doctor | Private key of that App |
+| `OCTOLAB_RELEASER_CLIENT_ID` | hubs (through cd), doctor | Client ID of the GitHub App "OctoLab Releaser" that writes to the hubs |
+| `OCTOLAB_RELEASER_KEY` | hubs (through cd), doctor | Private key of that App |
 | `SLACK_WEBHOOK` | all but doctor, pulls and the hubs | Notifications, optional |
 
 ### Set up GitHub
@@ -74,12 +74,15 @@ a repository made from the template needs it once:
 2. `OCTOLAB_RELEASER_CLIENT_ID` and `OCTOLAB_RELEASER_KEY`: secrets of the
    organization available to this repository, for the GitHub App installed
    on the hubs with Contents: Read and write and Variables: Read. Without
-   them the job `changelog` of cd and the job `install` of the hubs warn
-   and publish nothing, while the jobs `brew` and `vanity` of the hubs fail
-   at minting their tokens.
+   them the job `install` of the hubs warns and publishes nothing, while
+   the jobs `brew`, `changelog` and `vanity` of the hubs fail at minting
+   their tokens.
 3. The admission of the repository by the owner of the hubs: its id in
    `PUB_BREW`, `PUB_CHANGELOG`, `PUB_INSTALL` and `PUB_VANITY` of the
-   `octolab` organization. The first refused publication prints the command.
+   `octolab` organization, and in `PUB_CHANGELOG` of the `octopot`
+   organization, which owns the changelog of the maker's site: the gate is
+   read in the organization of each changelog. The first refused
+   publication prints the command.
 4. Branch protection of main: require signed commits; `.github/settings.yml`
    cannot set it.
 
@@ -126,9 +129,8 @@ flowchart LR
 ```mermaid
 flowchart LR
   tag([push v* tag]) --> release[release: the note, checks and tests, GoReleaser, image, Formula artifact]
-  release --> changelog[changelog: announce in octolab/changelog]
   release --> hub[hub: call cd.hub.yml]
-  release & hub & changelog --> notify[notify]
+  release & hub --> notify[notify]
 ```
 
 - **A release is a note plus a tag.** Write `docs/content/changelog/<tag>.md`
@@ -152,14 +154,9 @@ flowchart LR
   one moves `latest`, `vX` and `vX.Y` of the image and the mark Latest of
   the GitHub releases to it: run the newest stable tag the same way after
   it, and they come back.
-- The job `changelog` announces a stable release in `octolab/changelog` with
-  a token of the App; without the secrets it warns and ends green. Rerun it
-  alone when the announcement fails after the release is out. The secrets
-  of the organization reach every repository in it, so a repository made
-  from the template there connects its own changelog with the skill or
-  deletes the job, or the job fails after the release.
 - The job `hub` calls [cd.hub.yml](cd.hub.yml) with a stable tag, in this
-  repository only, as hub-check of ci does.
+  repository only, as hub-check of ci does: the hubs publish the release
+  and announce it in the changelogs.
 - The regions of the hub skills are rewritten on every run of a skill; edit
   outside them only.
 
@@ -170,25 +167,40 @@ flowchart LR
 ```mermaid
 flowchart LR
   tag[tag: the given or the latest stable tag] --> links[links: brew, changelog, install and vanity facts]
-  links --> brew[brew: octolab/homebrew-tap] & install[install: octolab/install] & vanity[vanity: octolab/vanity]
+  links --> brew[brew: octolab/homebrew-tap] & changelog[changelog: octolab/changelog, the maker's changelog] & install[install: octolab/install] & vanity[vanity: octolab/vanity]
 ```
 
 - `brew` publishes the Formula `go-service` with `octomation/brew-action`:
   the file of the release run, or the tap's own file of that version on a
   run by hand.
+- `changelog` announces the release with `octomation/changelog-action`, a
+  job per row of its matrix: in `octolab/changelog` and in the changelog of
+  the maker's site, `octopot/kamil.samigullin.info`. It waits for the tag
+  and the links, not for the cards, and keeps them as the neighbours of the
+  announcement. An announcement is written once, so it does not run when
+  the job `links` fails; a link step that fails leaves its link out. When
+  one fails after the release is out, rerun its row: the job
+  "hub / Changelog (…)" of the release run, or "Changelog (…)" of a run
+  by hand. Its region is kept by hand, as the changelog skill v0.4.1 does
+  not connect this layout: a repository made from the template edits its
+  rows by hand, or deletes the job together with the regions
+  `hub:link:changelog` of this file and `hub:check:changelog` of ci, so
+  that no card links an announcement that is never written.
 - `install` publishes the install script made from `.goreleaser.yml` at the
   tag with `octomation/install-action`.
 - `vanity` writes the entry of `go.octolab.org/template/service` and its card
   into `octolab/vanity` with `octomation/vanity-action`.
 - Each gets the facts the other channels of the release give. Prereleases
   are skipped.
-- Without the App secrets the jobs `brew` and `vanity` fail at minting
-  their tokens: their regions have no check of them, unlike the job
-  `install` and the job `changelog` of cd.
+- Without the App secrets the jobs `brew`, `changelog` and `vanity` fail at
+  minting their tokens: their regions have no check of them, unlike the job
+  `install`.
 - Run it by hand to bring the cards up to date without a release; an empty
-  tag means the latest stable release.
+  tag means the latest stable release. Such a run announces a released tag
+  too: an announcement already written is left as it is.
 - The file belongs to the hub skills: regions between `# hub:` markers are
-  rewritten on every run of a skill.
+  rewritten on every run of a skill, all but `hub:publish:changelog`, which
+  is kept by hand.
 
 ## deploy
 
@@ -269,8 +281,9 @@ flowchart LR
   own 404 over HTTPS only, names itself by that address, and the default
   address redirects to the domain.
 - Minting a token for `octolab/homebrew-tap`, `octolab/changelog`,
-  `octolab/install` and `octolab/vanity` proves the App is still installed
-  on each with access; without the secrets it warns and skips them.
+  `octopot/kamil.samigullin.info`, `octolab/install` and `octolab/vanity`
+  proves the App is still installed on each with access; without the
+  secrets it warns and skips them.
 
 ## caches
 
