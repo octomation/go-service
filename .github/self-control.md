@@ -46,16 +46,11 @@ is proven or moved into an issue.
   later, or drop it, and drop the katex and minimatch overrides its own
   ranges cover. Proven when `npm audit` in `docs/` is clean and the site
   builds.
-- [ ] **After the first scheduled runs of the maintenance workflows**: the
-  stale issues cleanup and the pull request caches cleanup (daily at 06:00
-  UTC), the caches cleanup (day 1 of each month) with the caches warmup
-  that follows it, and the runs cleanup (day 2) finish green. Proven by
-  their first runs on schedule; a red one is fixed in its workflow. The
-  repository doctor is proven by a run by hand that passed every check and
-  minted every token of the hubs; its first scheduled run is not awaited.
-  Read the logs of the other workflows before day 2: the runs cleanup
-  deletes the runs of every workflow older than 7 days, as it keeps no
-  minimum.
+- [ ] **Before the first scheduled runs cleanup, on 2027-01-02 at 06:00
+  UTC**: read the logs of the other workflows that are worth keeping, since
+  that run deletes the runs of every workflow older than 7 days and keeps
+  no minimum. Proven when that run is green and the runs of the last week
+  are still there.
 - [ ] **File an issue**: find a replacement for CodeClimate, which the
   template no longer uses, to report the quality of the code, also at the
   level of a skill in octomation/maintainer, so that every repository made
