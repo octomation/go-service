@@ -1,7 +1,7 @@
 {
   "swagger": "2.0",
   "info": {
-    "title": "v1/service.proto",
+    "title": "api/rpc/v1/service.proto",
     "version": "version not set"
   },
   "tags": [

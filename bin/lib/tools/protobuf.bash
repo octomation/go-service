@@ -11,13 +11,13 @@ protogen() {
   IFS=','
   opts=$(printf '%s' "${openapi[*]}")
 
-  buf generate api/rpc
+  buf generate
   protoc \
-    -I api/rpc \
+    -I . \
     -I api/vendor \
     --openapi_out="${opts}:api/openapi" \
     --twirp_out=. \
-    v1/service.proto
+    api/rpc/v1/service.proto
 
   go mod tidy
   make format lint test

@@ -8,20 +8,23 @@ managed:
     - file_option: go_package_prefix
       value: go.octolab.org/template/service
     - file_option: go_package
-      path: v1/service.proto
+      path: api/rpc/v1/service.proto
       value: go.octolab.org/template/service/api/rpc/v1
 plugins:
   - remote: buf.build/protocolbuffers/go:v1.36.12
-    out: api/rpc
+    out: .
     opt: paths=source_relative
   - remote: buf.build/connectrpc/go:v1.21.1
-    out: api/rpc
+    out: .
     opt: paths=source_relative
   - remote: buf.build/grpc/go:v1.6.2
-    out: api/rpc
+    out: .
     opt: paths=source_relative
   - remote: buf.build/grpc-ecosystem/gateway:v2.34.0
-    out: api/rpc
+    out: .
     opt: paths=source_relative
   - remote: buf.build/grpc-ecosystem/openapiv2:v2.34.0
     out: api/openapi
+    opt:
+      - allow_merge=true
+      - merge_file_name=v1/service

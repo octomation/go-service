@@ -1,6 +1,9 @@
 version: v2
 modules:
-  - path: api/rpc
+  - path: .
+    excludes:
+      - api/vendor
+      - docs
     name: buf.build/octomation/go-service
 deps:
   - buf.build/googleapis/googleapis

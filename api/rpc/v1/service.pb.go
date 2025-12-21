@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.12
 // 	protoc        (unknown)
-// source: v1/service.proto
+// source: api/rpc/v1/service.proto
 
 package v1
 
@@ -32,7 +32,7 @@ type HelloRequest struct {
 
 func (x *HelloRequest) Reset() {
 	*x = HelloRequest{}
-	mi := &file_v1_service_proto_msgTypes[0]
+	mi := &file_api_rpc_v1_service_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -44,7 +44,7 @@ func (x *HelloRequest) String() string {
 func (*HelloRequest) ProtoMessage() {}
 
 func (x *HelloRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_service_proto_msgTypes[0]
+	mi := &file_api_rpc_v1_service_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -57,7 +57,7 @@ func (x *HelloRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HelloRequest.ProtoReflect.Descriptor instead.
 func (*HelloRequest) Descriptor() ([]byte, []int) {
-	return file_v1_service_proto_rawDescGZIP(), []int{0}
+	return file_api_rpc_v1_service_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *HelloRequest) GetSubject() string {
@@ -76,7 +76,7 @@ type HelloResponse struct {
 
 func (x *HelloResponse) Reset() {
 	*x = HelloResponse{}
-	mi := &file_v1_service_proto_msgTypes[1]
+	mi := &file_api_rpc_v1_service_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -88,7 +88,7 @@ func (x *HelloResponse) String() string {
 func (*HelloResponse) ProtoMessage() {}
 
 func (x *HelloResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_service_proto_msgTypes[1]
+	mi := &file_api_rpc_v1_service_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -101,7 +101,7 @@ func (x *HelloResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HelloResponse.ProtoReflect.Descriptor instead.
 func (*HelloResponse) Descriptor() ([]byte, []int) {
-	return file_v1_service_proto_rawDescGZIP(), []int{1}
+	return file_api_rpc_v1_service_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *HelloResponse) GetText() string {
@@ -119,7 +119,7 @@ type SignRequest struct {
 
 func (x *SignRequest) Reset() {
 	*x = SignRequest{}
-	mi := &file_v1_service_proto_msgTypes[2]
+	mi := &file_api_rpc_v1_service_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -131,7 +131,7 @@ func (x *SignRequest) String() string {
 func (*SignRequest) ProtoMessage() {}
 
 func (x *SignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_service_proto_msgTypes[2]
+	mi := &file_api_rpc_v1_service_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -144,7 +144,7 @@ func (x *SignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignRequest.ProtoReflect.Descriptor instead.
 func (*SignRequest) Descriptor() ([]byte, []int) {
-	return file_v1_service_proto_rawDescGZIP(), []int{2}
+	return file_api_rpc_v1_service_proto_rawDescGZIP(), []int{2}
 }
 
 type SignResponse struct {
@@ -156,7 +156,7 @@ type SignResponse struct {
 
 func (x *SignResponse) Reset() {
 	*x = SignResponse{}
-	mi := &file_v1_service_proto_msgTypes[3]
+	mi := &file_api_rpc_v1_service_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -168,7 +168,7 @@ func (x *SignResponse) String() string {
 func (*SignResponse) ProtoMessage() {}
 
 func (x *SignResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_service_proto_msgTypes[3]
+	mi := &file_api_rpc_v1_service_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -181,7 +181,7 @@ func (x *SignResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignResponse.ProtoReflect.Descriptor instead.
 func (*SignResponse) Descriptor() ([]byte, []int) {
-	return file_v1_service_proto_rawDescGZIP(), []int{3}
+	return file_api_rpc_v1_service_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *SignResponse) GetLicense() []byte {
@@ -191,11 +191,11 @@ func (x *SignResponse) GetLicense() []byte {
 	return nil
 }
 
-var File_v1_service_proto protoreflect.FileDescriptor
+var File_api_rpc_v1_service_proto protoreflect.FileDescriptor
 
-const file_v1_service_proto_rawDesc = "" +
+const file_api_rpc_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"\x10v1/service.proto\x12\n" +
+	"\x18api/rpc/v1/service.proto\x12\n" +
 	"api.rpc.v1\x1a\x1cgoogle/api/annotations.proto\"(\n" +
 	"\fHelloRequest\x12\x18\n" +
 	"\asubject\x18\x01 \x01(\tR\asubject\"#\n" +
@@ -213,25 +213,25 @@ const file_v1_service_proto_rawDesc = "" +
 	"Api\\Rpc\\V1\xe2\x02\x16Api\\Rpc\\V1\\GPBMetadata\xea\x02\fApi::Rpc::V1b\x06proto3"
 
 var (
-	file_v1_service_proto_rawDescOnce sync.Once
-	file_v1_service_proto_rawDescData []byte
+	file_api_rpc_v1_service_proto_rawDescOnce sync.Once
+	file_api_rpc_v1_service_proto_rawDescData []byte
 )
 
-func file_v1_service_proto_rawDescGZIP() []byte {
-	file_v1_service_proto_rawDescOnce.Do(func() {
-		file_v1_service_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_v1_service_proto_rawDesc), len(file_v1_service_proto_rawDesc)))
+func file_api_rpc_v1_service_proto_rawDescGZIP() []byte {
+	file_api_rpc_v1_service_proto_rawDescOnce.Do(func() {
+		file_api_rpc_v1_service_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_api_rpc_v1_service_proto_rawDesc), len(file_api_rpc_v1_service_proto_rawDesc)))
 	})
-	return file_v1_service_proto_rawDescData
+	return file_api_rpc_v1_service_proto_rawDescData
 }
 
-var file_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
-var file_v1_service_proto_goTypes = []any{
+var file_api_rpc_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_api_rpc_v1_service_proto_goTypes = []any{
 	(*HelloRequest)(nil),  // 0: api.rpc.v1.HelloRequest
 	(*HelloResponse)(nil), // 1: api.rpc.v1.HelloResponse
 	(*SignRequest)(nil),   // 2: api.rpc.v1.SignRequest
 	(*SignResponse)(nil),  // 3: api.rpc.v1.SignResponse
 }
-var file_v1_service_proto_depIdxs = []int32{
+var file_api_rpc_v1_service_proto_depIdxs = []int32{
 	0, // 0: api.rpc.v1.GreeterService.Hello:input_type -> api.rpc.v1.HelloRequest
 	2, // 1: api.rpc.v1.GreeterService.Sign:input_type -> api.rpc.v1.SignRequest
 	1, // 2: api.rpc.v1.GreeterService.Hello:output_type -> api.rpc.v1.HelloResponse
@@ -243,26 +243,26 @@ var file_v1_service_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for field type_name
 }
 
-func init() { file_v1_service_proto_init() }
-func file_v1_service_proto_init() {
-	if File_v1_service_proto != nil {
+func init() { file_api_rpc_v1_service_proto_init() }
+func file_api_rpc_v1_service_proto_init() {
+	if File_api_rpc_v1_service_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v1_service_proto_rawDesc), len(file_v1_service_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_rpc_v1_service_proto_rawDesc), len(file_api_rpc_v1_service_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_v1_service_proto_goTypes,
-		DependencyIndexes: file_v1_service_proto_depIdxs,
-		MessageInfos:      file_v1_service_proto_msgTypes,
+		GoTypes:           file_api_rpc_v1_service_proto_goTypes,
+		DependencyIndexes: file_api_rpc_v1_service_proto_depIdxs,
+		MessageInfos:      file_api_rpc_v1_service_proto_msgTypes,
 	}.Build()
-	File_v1_service_proto = out.File
-	file_v1_service_proto_goTypes = nil
-	file_v1_service_proto_depIdxs = nil
+	File_api_rpc_v1_service_proto = out.File
+	file_api_rpc_v1_service_proto_goTypes = nil
+	file_api_rpc_v1_service_proto_depIdxs = nil
 }
