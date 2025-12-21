@@ -20,14 +20,6 @@ is proven or moved into an issue.
   back. golangci-lint v2.16.0 requires glob v1.0.0, and fileglob v1.4.1
   imports packages that glob v1 no longer has, so the two do not build in
   one module. Until then goreleaser-action alone builds the release.
-- [ ] **Once the job `changelog` of `cd.hub.yml` is on main**: run the
-  workflow Hubs by hand for v1.1.0 from main,
-  `gh workflow run cd.hub.yml --ref main -f tag=v1.1.0`, since a run on
-  the tag takes its own `cd.hub.yml`, which has no job `changelog`. Proven
-  when the cards of brew, install and vanity come out unchanged and both
-  rows of the job `changelog` find their announcements equal to what they
-  build, with no warning about different bytes. A failed row or such a
-  warning goes into an issue with its log.
 - [ ] **When octolab/hugs#100 and octomation/changelog-action#11 are
   released**: connect the changelog skill again. The workflows hold the
   announcement by hand as the job `changelog` of `cd.hub.yml`, a publish
