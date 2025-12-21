@@ -2,12 +2,10 @@ version: v2
 modules:
   - path: .
     excludes:
-      - api/vendor
       - docs
     name: buf.build/octomation/go-service
 deps:
   - buf.build/googleapis/googleapis
-  - buf.build/grpc-ecosystem/grpc-gateway
 lint:
   use:
     - STANDARD

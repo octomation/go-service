@@ -23,8 +23,13 @@ plugins:
   - remote: buf.build/grpc-ecosystem/gateway:v2.34.0
     out: .
     opt: paths=source_relative
-  - remote: buf.build/grpc-ecosystem/openapiv2:v2.34.0
-    out: api/openapi
+  - local: [go, tool, -modfile=tools/go.mod, protoc-gen-twirp]
+    out: .
+    opt: paths=source_relative
+  - remote: buf.build/community/google-gnostic-openapi:v0.7.1
+    out: api/openapi/v1
     opt:
-      - allow_merge=true
-      - merge_file_name=v1/service
+      - title=OctoLab Service API
+      - description=OctoLab Service API Specification.
+      - version=1.0.0
+      - fq_schema_naming=true

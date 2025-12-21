@@ -97,12 +97,12 @@ Not open work: what to check each time the occasion comes.
   a new version of `google.golang.org/protobuf`, `connectrpc.com/connect`
   or `github.com/grpc-ecosystem/grpc-gateway/v2`: Dependabot does not read
   `buf.gen.yaml`, where `buf.build/protocolbuffers/go`,
-  `buf.build/connectrpc/go`, `buf.build/grpc-ecosystem/gateway` and
-  `openapiv2` carry the versions of those modules. `buf.build/grpc/go` has
-  versions of its own: move it only when a new one is out, and check the
-  version of grpc it asks for. Then `buf generate`, `make generate` and
-  `go test ./...`. Proven when the pins match go.mod and the regenerated
-  code passes `make generate git-check` and the tests.
+  `buf.build/connectrpc/go` and `buf.build/grpc-ecosystem/gateway` carry
+  the versions of those modules. `buf.build/grpc/go` has versions of its
+  own: move it only when a new one is out, and check the version of grpc
+  it asks for. Then `buf generate`, `make generate` and `go test ./...`.
+  Proven when the pins match go.mod and the regenerated code passes
+  `make generate git-check` and the tests.
 
 ### After Dependabot fails or a security alert opens
 

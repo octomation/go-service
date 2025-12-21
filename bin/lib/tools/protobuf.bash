@@ -3,35 +3,22 @@ protogen() {
     api/openapi/v1 \
     api/rpc/v1/*.go \
     api/rpc/v1/*connect/
-  local opts openapi=(
-    include_description=true
-    single_file=true
-    yaml=true
-  )
-  IFS=','
-  opts=$(printf '%s' "${openapi[*]}")
 
   buf generate
-  protoc \
-    -I . \
-    -I api/vendor \
-    --openapi_out="${opts}:api/openapi" \
-    --twirp_out=. \
-    api/rpc/v1/service.proto
+  # protoc-gen-twirp writes one import declaration per package, and goimports
+  # merges them into a block with a blank line after each: drop the blank
+  # lines of the block for goimports to sort and group it as usual
+  local file
+  for file in api/rpc/v1/*.twirp.go; do
+    goimports -w "${file}"
+    awk '
+      /^import \($/ { block = 1 }
+      block && /^\)$/ { block = 0 }
+      !(block && /^$/)
+    ' "${file}" >"${file}.tmp"
+    mv "${file}.tmp" "${file}"
+  done
 
   go mod tidy
   make format lint test
-
-  # experimental
-  local spec=api/openapi/spec.yaml
-  yq ea '. as $item ireduce ({}; . * $item)' \
-    api/openapi/{meta,openapiv3}.yaml \
-    >"${spec}"
-  if gum confirm 'Use openapi hack?'; then
-    yq ea '. as $item ireduce ({}; . * $item)' \
-      api/openapi/{openapiv3,meta}.yaml \
-      >"${spec}"
-    yq -i 'sort_keys(.)' "${spec}"
-  fi
-  rm -f api/openapi/openapiv3.yaml
 }
