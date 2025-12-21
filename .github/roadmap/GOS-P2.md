@@ -13,7 +13,7 @@ shortDescription: "Delayed issues for the next time."
 public: false
 closed: false
 createdAt: 2022-05-13T12:35:53Z
-updatedAt: 2026-10-20T07:33:20Z
+updatedAt: 2026-12-17T14:07:50Z
 closedAt: null
 ---
 
@@ -31,5 +31,3 @@ closedAt: null
 - [ ] [[GOS-50]] — boilerplate: keep the infrastructure aligned with go-tool and go-module · project: template: go-service
 - [ ] [[GOS-53]] — ci/cd: lint dotenv files · project: template: go-service
 - [x] [[GOS-44]] — ci/cd: add new linters support from v1.46.0 and up golangci-lint to v1.46.2 · project: template: go-service
-
-<!-- скрыто: 53 карточки (чужие репозитории и черновики): доска приватная, репозиторий публичный -->
