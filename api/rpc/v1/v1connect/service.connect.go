@@ -20,7 +20,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect.IsAtLeastVersion0_1_0
+const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// GreeterServiceName is the fully-qualified name of the GreeterService service.
@@ -56,16 +56,19 @@ type GreeterServiceClient interface {
 // http://api.acme.com or https://acme.com/grpc).
 func NewGreeterServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) GreeterServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
+	greeterServiceMethods := v1.File_v1_service_proto.Services().ByName("GreeterService").Methods()
 	return &greeterServiceClient{
 		hello: connect.NewClient[v1.HelloRequest, v1.HelloResponse](
 			httpClient,
 			baseURL+GreeterServiceHelloProcedure,
-			opts...,
+			connect.WithSchema(greeterServiceMethods.ByName("Hello")),
+			connect.WithClientOptions(opts...),
 		),
 		sign: connect.NewClient[v1.SignRequest, v1.SignResponse](
 			httpClient,
 			baseURL+GreeterServiceSignProcedure,
-			opts...,
+			connect.WithSchema(greeterServiceMethods.ByName("Sign")),
+			connect.WithClientOptions(opts...),
 		),
 	}
 }
@@ -98,15 +101,18 @@ type GreeterServiceHandler interface {
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
 func NewGreeterServiceHandler(svc GreeterServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
+	greeterServiceMethods := v1.File_v1_service_proto.Services().ByName("GreeterService").Methods()
 	greeterServiceHelloHandler := connect.NewUnaryHandler(
 		GreeterServiceHelloProcedure,
 		svc.Hello,
-		opts...,
+		connect.WithSchema(greeterServiceMethods.ByName("Hello")),
+		connect.WithHandlerOptions(opts...),
 	)
 	greeterServiceSignHandler := connect.NewUnaryHandler(
 		GreeterServiceSignProcedure,
 		svc.Sign,
-		opts...,
+		connect.WithSchema(greeterServiceMethods.ByName("Sign")),
+		connect.WithHandlerOptions(opts...),
 	)
 	return "/api.rpc.v1.GreeterService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
