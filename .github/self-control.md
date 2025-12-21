@@ -1,19 +1,11 @@
 # Self-control
 
-Open checks that outlive a working session: things to look at later, decisions
-that are waiting, and follow-ups that still need an issue. Each item says when
-to look, what proves it and what to do if it fails. An item is removed once it
-is proven or moved into an issue.
+Open checks that outlive a working session: things to look at later and
+decisions that are waiting. Each item says when to look, what proves it and
+what to do if it fails. An item is removed once it is proven.
 
 ## Watch
 
-- [ ] **After the Dependabot run on Monday 2026-12-21, then weekly until it
-  holds**: the log of the `go_modules in /tools` run lists the modules of the
-  `tool` directive among the dependencies it checks. That proves GitHub has
-  deployed dependabot/dependabot-core#17256, which lets version updates see
-  them; a pull request of the `tools` group follows once a tool has a newer
-  release that is at least seven days old. Until then `make go-tools-update`
-  updates the tools.
 - [ ] **On the first release of goreleaser/fileglob that builds with
   github.com/gobwas/glob v1**: return `github.com/goreleaser/goreleaser/v2` to
   the tools module next to golangci-lint and bring the `go-dist-*` targets
@@ -56,10 +48,18 @@ is proven or moved into an issue.
   later, or drop it, and drop the katex and minimatch overrides its own
   ranges cover. Proven when `npm audit` in `docs/` is clean and the site
   builds.
-- [ ] **File an issue**: find a replacement for CodeClimate, which the
-  template no longer uses, to report the quality of the code, also at the
-  level of a skill in octomation/maintainer, so that every repository made
-  from a template gets it the same way.
+- [ ] **Waiting for a decision: replace CodeClimate or bring it back.**
+  The template no longer uses CodeClimate, so nothing reports the quality
+  of the code. Choose the service that does, also at the level of a skill
+  in octomation/maintainer, so that every repository made from a template
+  gets it the same way. Proven when CI of the template reports the quality
+  of the code to that service.
+- [ ] **On the next change of a `.proto` file**: add a step to CI that
+  runs `buf lint` and `buf breaking` against `main`, and add `*.proto`,
+  `buf.yaml`, `buf.gen.yaml` and `buf.lock` to the paths filters of
+  `ci.yml`. Today no workflow runs buf, so a change that breaks the
+  rules or the wire reaches `main` unseen. Proven when a pull request that
+  deletes a field of `api/rpc/v1/service.proto` fails CI.
 
 Overrides in `docs/package.json`:
 
@@ -90,6 +90,19 @@ Not open work: what to check each time the occasion comes.
   `homebrew` of the release run, which lives 30 days, and the scheduled
   cleanup deletes the runs older than 7 days with their artifacts. Proven
   when the job brew of that run is green.
+
+### After Dependabot updates the runtime of the generated code
+
+- [ ] **Move the pins of the plugins in `buf.gen.yaml`** when go.mod gets
+  a new version of `google.golang.org/protobuf`, `connectrpc.com/connect`
+  or `github.com/grpc-ecosystem/grpc-gateway/v2`: Dependabot does not read
+  `buf.gen.yaml`, where `buf.build/protocolbuffers/go`,
+  `buf.build/connectrpc/go`, `buf.build/grpc-ecosystem/gateway` and
+  `openapiv2` carry the versions of those modules. `buf.build/grpc/go` has
+  versions of its own: move it only when a new one is out, and check the
+  version of grpc it asks for. Then `buf generate`, `make generate` and
+  `go test ./...`. Proven when the pins match go.mod and the regenerated
+  code passes `make generate git-check` and the tests.
 
 ### After Dependabot fails or a security alert opens
 

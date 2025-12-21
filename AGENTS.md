@@ -3,8 +3,8 @@
 `go.octolab.org/template/service` is a template of a service written on Go:
 the server and its client, released with GoReleaser together with a
 container image, and the documentation site. Open checks that outlive a
-working session, decisions that are waiting and the follow-ups that still
-need an issue are kept in [.github/self-control.md](.github/self-control.md).
+working session and decisions that are waiting are kept in
+[.github/self-control.md](.github/self-control.md).
 
 A project is created from this template on GitHub and is then filled with its
 own code and integrations. Read the examples here (the code, the commands, the
