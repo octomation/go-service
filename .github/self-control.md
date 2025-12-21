@@ -64,11 +64,6 @@ is proven or moved into an issue.
   later, or drop it, and drop the katex and minimatch overrides its own
   ranges cover. Proven when `npm audit` in `docs/` is clean and the site
   builds.
-- [ ] **Before the first scheduled runs cleanup, on 2027-01-02 at 06:00
-  UTC**: read the logs of the other workflows that are worth keeping, since
-  that run deletes the runs of every workflow older than 7 days and keeps
-  no minimum. Proven when that run is green and the runs of the last week
-  are still there.
 - [ ] **File an issue**: find a replacement for CodeClimate, which the
   template no longer uses, to report the quality of the code, also at the
   level of a skill in octomation/maintainer, so that every repository made
