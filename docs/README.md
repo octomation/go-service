@@ -1,6 +1,9 @@
-# Typical Go service documentation
+# Typical Go service site
 
-The site is built with Nextra 4 on Next.js and deployed to GitHub Pages.
+The site of the template: a landing page, the documentation and the release
+notes. It is built with Nextra 4 on Next.js and deployed to GitHub Pages.
+The theme is the site's own: `kit/` holds it, and the three templates of
+the family (`go-module`, `go-tool`, `go-service`) carry the same copy.
 
 ## Run locally
 
@@ -12,6 +15,15 @@ Use Node.js 24, the CI version. From the repository root:
 ```
 
 Open the local URL printed by Next.js, normally <http://localhost:3000>.
+
+The rail at the top of every page leads to the other two templates. To
+try the move between local copies of the three sites, give each its own
+port and name all the addresses; for this one:
+
+```sh
+export FAMILY_ORIGINS="go-module=http://localhost:3001/,go-tool=http://localhost:3002/,go-service=http://localhost:3003/"
+./Taskfile docs npx --no-install next dev -p 3003
+```
 
 ## Build
 
@@ -31,13 +43,38 @@ Pages site yet.
 
 | Location | Purpose |
 | --- | --- |
-| `content/index.mdx` | The home page, a copy of the repository README |
-| `content/changelog/` | Release notes |
-| `content/**/_meta.js` | Navigation order and labels |
-| `navigation.mjs` | Release groups in the sidebar; keeps published release URLs unchanged |
-| `app/layout.jsx` | Site identity and Nextra theme |
-| `app/[[...mdxPath]]/page.jsx` | Page titles and social metadata |
+| `site.config.mjs` | What this site is: the description, the module path, the links |
+| `landing/copy.mjs` | The words of the landing page, section by section |
+| `landing/demo.jsx` | The scene only this template has: one request over four transports |
+| `content/docs/` | The documentation; `_meta.js` sets the groups and the order |
+| `content/changelog/` | Release notes, one `vX.Y.Z.md` per tag; the site lists them by file name |
+| `public/thumb.png`, `public/icon.svg` | The social card and the icon |
+| `public/art/` | The renders on the family cards of the landing page |
 | `site.mjs` | The public origin from `SITE_URL` |
+
+A project made from the template rewrites the first three and the content.
+Remove the key `reach` from `landing/copy.mjs` to leave out the section about
+the hubs: the page then goes from the first push straight to the next scene.
+
+## The kit
+
+| Location | Purpose |
+| --- | --- |
+| `kit/family.mjs` | The three templates: names, colours, shapes, addresses |
+| `kit/three/` | The object of the landing page: 125 blocks and the shapes they take |
+| `kit/stage.jsx` | The canvas behind the page and the scenes that direct it |
+| `kit/landing.jsx` | The sections of the landing page |
+| `kit/chrome.jsx` | The bar, the family rail, the command palette, the footer |
+| `kit/docs.jsx`, `kit/mdx.jsx` | The documentation shell, the release pages, the MDX components |
+| `kit/styles/` | The styles; `tokens.css` holds the colours and the type |
+| `app/` | The routes: `/`, `/docs/`, `/changelog/` and the 404 page |
+
+The page works without WebGL and with reduced motion: the object is then a
+still image, and every section shows its last frame.
+
+The renders in `public/art/` were made with an image model from
+screenshots of the object in each shape, asked for a studio render of
+dark anodized blocks with the accent colour of the template in the seams.
 
 `package.json` overrides a few transitive dependencies of Nextra 4.6.1;
 `.github/self-control.md` lists every override, why it is there and when to
