@@ -1,0 +1,122 @@
+---
+title: CI
+description: What runs on a pull request and on a push to main, on which Go versions, what each job proves, how to read a failure, and what to set on GitHub once.
+---
+
+Four workflows guard `main`. Each runs on a pull request to `main` and on a push to `main`, and only when the change touches its paths. Every job runs on `ubuntu-24.04`.
+
+| Workflow | File | Runs when the change touches |
+| --- | --- | --- |
+| Continuous integration | `ci.yml` | Go files, `go.mod`, `go.sum`, `Makefile`, `Taskfile`, `.golangci.yml`, `.goreleaser.yml`, the `cd` workflows, `AGENTS.md`, `README.md`, the release notes, `docs/public/` |
+| Deploy image validation | `ci.deploy.yml` | `Dockerfile`, `.dockerignore`, `deploy/`, `go.mod`, `go.sum` |
+| Tools validation | `tools.yml` | `tools/`, `Makefile`, the workflows, the local actions and scripts, `go.mod`, `README.md`, `docs/content/` |
+| Documentation delivery | `cd.docs.yml` | `docs/`, `Taskfile`, `bin/lib/`, the local actions |
+
+Continuous integration, Tools validation and Documentation delivery also run on the first day of every month at 07:00 UTC, and all four can be started by hand.
+
+## Continuous integration
+
+| Job | Go | What it proves |
+| --- | --- | --- |
+| Linting | 1.27 | golangci-lint v2.16.0 passes. The code and its tests compile, the module verifies and has no known vulnerabilities, `go mod tidy` and `go generate` leave the tree unchanged. The versions the workflows pin follow `tools/go.mod` and `go.mod`. |
+| Testing | 1.26, 1.27 and the latest | The tests pass with the race detector on each version. On Go 1.27 they run with coverage, and the profile is kept as the artifact `code-coverage-report`. `server` and `client` install. |
+| Checking the release config | none | `goreleaser check` accepts `.goreleaser.yml`, with the GoReleaser version the release uses. |
+| Hubs | of `go.mod` | Only in `octomation/go-service`: what the hubs of OctoLab will show for the next release. A repository made from the template skips it. |
+| Notifying | none | Not on pull requests: a message to Slack when the secret `SLACK_WEBHOOK` is set. |
+
+Go follows the two latest releases. `GO_VERSIONS` in the `Makefile` names them, the `go` line of `go.mod` is the older one, and the test matrix adds `1.x`, the latest Go there is.
+
+## The other three
+
+- **Deploy image validation** builds `deploy/Dockerfile`, then the release `Dockerfile` around a `go build` for linux/amd64. It pushes nothing.
+- **Tools validation** runs `make tools` and counts one binary per `tool` directive, checks that `go mod tidy` in `tools/` and `make generate` leave the tree unchanged, checks the tool pins, tests the scripts of `.github/scripts/`, and scans the tools for vulnerabilities. A vulnerable tool fails this workflow and never Continuous integration.
+- **Documentation delivery** builds the site with Node.js 24. From `main` it deploys the result to GitHub Pages. A pull request only builds.
+
+## Read a failure
+
+List the runs and print the log of the steps that failed:
+
+```sh
+gh run list --limit 5
+gh run view <run-id> --log-failed
+```
+
+Then repeat the step on your machine:
+
+| Failed step | Run locally |
+| --- | --- |
+| Linting, "Run linter" | `make lint` |
+| Linting, "Run fast check the state" | `make go-check go-deps-check go-deps-tidy go-generate git-check` |
+| Linting, "Check tool pins" | `make tool-pins-check` |
+| Testing, "Run tests" | `make test` |
+| Testing, "Run tests with coverage report" | `make test-with-coverage` |
+| Testing, "Check installation" | `make client install`, then `make server install` |
+| Deploy image validation | `docker build --file deploy/Dockerfile --tag service:deploy .` |
+| Tools validation | `make tools`, then `make go-tools-tidy generate git-check`, then `make go-tools-check` |
+| Documentation delivery | `./Taskfile docs npm ci`, then `TARGET=static SITE_URL=https://my-org.github.io/my-service/ BASE_PATH=/my-service ./Taskfile docs build` |
+
+Three common causes:
+
+- `git-check` fails when a command before it changed a file. Run `go mod tidy` or `make generate` yourself and commit the result.
+- A test that fails only on one Go version: open that version with `make go-1.26` or `make go-1.27` and run `make test` inside.
+- The tool pins print each stale pin as `tool-pins: <file>:<line>: <problem>`. Fix the line it names.
+
+After the fix, push again, or run only the failed jobs once more:
+
+```sh
+gh run rerun <run-id> --failed
+```
+
+## Set up GitHub once
+
+Nothing of this is stored in the repository, so a repository made from the template needs it once. The same list, with the secrets of the hubs, is in [`.github/workflows/README.md`](https://github.com/octomation/go-service/blob/main/.github/workflows/README.md).
+
+<Steps>
+
+### Turn on Pages
+
+In Settings, Pages, set the source to **GitHub Actions**. The environment `github-pages` must allow deployments from `main`.
+
+### Declare the address of the site
+
+`.github/settings.json` says what the doctor expects of Pages. It names the domain of the template:
+
+```json filename=".github/settings.json"
+{
+  "pages": {
+    "cname": "go-service.octolab.org",
+    "https_enforced": true,
+    "build_type": "workflow"
+  }
+}
+```
+
+Put your custom domain into `cname`, or delete the key to use the default address `https://<owner>.github.io/<name>/`.
+
+### Protect main
+
+Require signed commits in the branch protection of `main`. Add the secret `SLACK_WEBHOOK` if you want the notifications. Without it the `notify` jobs send nothing.
+
+### Start the workflows
+
+```sh
+gh workflow run ci.yml
+gh workflow run ci.deploy.yml
+gh workflow run tools.yml
+gh workflow run cd.docs.yml
+```
+
+After the first deployment of the site, run the doctor:
+
+```sh
+gh workflow run doctor.yml
+```
+
+</Steps>
+
+<Callout type="warning">Do not start the cleanup workflows to try them out: they delete caches, runs and stale issues.</Callout>
+
+<Cards>
+  <Card title="Releasing" href="/docs/release/">A note plus a signed tag, and what the release workflow publishes.</Card>
+  <Card title="Upkeep" href="/docs/upkeep/">Dependabot, the cleanups and the doctor.</Card>
+</Cards>

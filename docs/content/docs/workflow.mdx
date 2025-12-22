@@ -1,0 +1,122 @@
+---
+title: Daily workflow
+description: The Make targets and Taskfile commands of a working day, the pinned tools and how to put them on PATH, and a shell with another Go version.
+---
+
+A working day needs Make targets and a few Taskfile commands. Make finds the pinned tools by itself. Your shell needs `bin/activate` for them.
+
+## Make
+
+| Command | What happens |
+| --- | --- |
+| `make setup` | Once per clone: Git settings, the hooks, the modules, the tools. |
+| `make` | The default goal, `check`: `lint`, then `test`. |
+| `make lint` | `golangci-lint run ./...` |
+| `make test` | `go test -race` on every package. |
+| `make test-with-coverage` | The tests with the build tag `integration` and a timeout of `5s`. The profile is written to `c.out`. |
+| `make format` | goimports with your module as the local prefix. |
+| `make generate` | `go generate`, then `format`. |
+| `make go-check` | Compiles every package and its tests, runs none. |
+| `make fast-check` | The state a release needs: the list of TODO marks, a compile, `go mod verify` and govulncheck for both modules, tidy modules, `go generate` and a clean working tree. |
+| `make full-check` | `fast-check`, then `check`. |
+| `make server build` | Builds `./cmd/server` into `bin/<os>/<arch>/` with the version, the commit and the date set. `make client build` does the same for the client. |
+| `make server install` | The same build through `go install`. `make client install` installs the client. |
+| `make tools` | Installs the pinned tools into `bin/<os>/<arch>/`. |
+| `make deps` | `go mod download` |
+| `make env` | Prints the Go, build and tools environment the targets use. |
+| `make verbose test` | Any target after `verbose` echoes its commands, and the tests run with `-v`. |
+| `make find-todos` | Lists the `TODO:` marks of the code. |
+| `make help` | Lists every target. |
+
+<Callout type="warning">The test binary of a package gets one second: `TIMEOUT ?= 1s` in the `Makefile`. Give slower tests more with `TIMEOUT=5s make test`.</Callout>
+
+<Callout type="warning">`make clean` runs `go clean -modcache`, which empties the module cache of the whole machine, and `make drop` adds `git clean -fdx`, which deletes every untracked file.</Callout>
+
+## Taskfile
+
+The `Taskfile` is a Bash script. An alias makes it a command:
+
+```sh
+alias run=./Taskfile
+run help
+```
+
+| Command | What happens |
+| --- | --- |
+| `run init <module>` | Renames the module, see [Quick start](/docs/). |
+| `run refresh` | Fetches every remote with pruning, rebases the branch onto its upstream with your changes stashed, installs the dependencies of the site, then runs `make deps tools`. |
+| `run protogen` | Generates the API code again, see [API from one proto](/docs/api/). |
+| `run docs` | In `docs/`: installs the dependencies, builds the site and starts it. `run docs dev` starts the development server, and `run docs npm ci` runs any command there. |
+| `run tools go mod tidy` | Runs a command in `tools/`. Several commands are separated by `--`. |
+| `run gh repo view` | `gh` with the token of `GITHUB_TOKEN`, from the environment or from `.env`. |
+| `run set_github_token` | Asks for a token and stores it in `.env`. |
+| `run which goimports` | Any other command runs with the pinned tools first on `PATH` and `.env` loaded. |
+
+Put `--trace` before a command to see every line the script runs: `run --trace refresh`.
+
+## Pinned tools
+
+`tools/go.mod` is a module of its own. It lists the tools with `tool` directives, so their dependencies never mix with those of the service, and everyone gets the versions CI uses.
+
+| Tool | Version | Used by |
+| --- | --- | --- |
+| golangci-lint | v2.16.0 | `make lint`; the lint job of CI installs the same version |
+| goimports | golang.org/x/tools v0.54.0 | `make format` |
+| govulncheck | golang.org/x/vuln v1.11.0 | `make fast-check` |
+| mockgen | go.uber.org/mock v0.6.0 | mocks for your tests |
+| buf | v1.76.0 | `run protogen`, `buf lint` |
+| protoc-gen-twirp | twirp v8.1.3 | the Twirp plugin buf runs locally |
+| gum | v2.0.2 | prompts of the Taskfile helpers |
+
+Install them and use them in your shell:
+
+```sh
+make tools
+source bin/activate
+which goimports
+```
+
+`bin/activate` puts `bin/<os>/<arch>/` first on `PATH` and sets `GOBIN` to it. `deactivate` restores the shell.
+
+To move the tools to their latest versions, run:
+
+```sh
+make go-tools-update
+make tool-pins-check
+```
+
+The first command runs `go get tool` in `tools/`, tidies the module and installs the tools. The second one tells you when a workflow still pins an old version, see [Upkeep](/docs/upkeep/). GoReleaser is not in the tools module: the release workflow pins its version, v2.20.5.
+
+## Another Go version in Docker
+
+`GO_VERSIONS` in the `Makefile` names the supported Go lines, 1.26 and 1.27. Each of them has a target that opens a shell in the official image with the repository mounted at `/src`:
+
+```sh
+make go-1.26
+```
+
+Inside, run the usual targets:
+
+```sh
+make go-env
+make test
+```
+
+`make go-1.27` does the same with Go 1.27. The targets exist only when Docker is installed.
+
+## Git hooks
+
+`make setup` installs three hooks from `bin/lib/git/hooks/`:
+
+| Hook | Runs |
+| --- | --- |
+| `pre-commit` | `make go-check` |
+| `pre-push` | `make check` |
+| `post-merge` | `make git-hooks go-deps-fetch go-tools-install` |
+
+`make git-unhook` removes them.
+
+<Cards>
+  <Card title="API from one proto" href="/docs/api/">The proto, buf and the generated code.</Card>
+  <Card title="CI" href="/docs/ci/">The same checks on GitHub.</Card>
+</Cards>

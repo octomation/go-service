@@ -1,0 +1,161 @@
+---
+title: Quick start
+description: From "Use this template" to your own module path, the example service answering locally and a green CI run, in seven steps.
+---
+
+You need Git, Make, Go 1.26 or newer and Bash 4 or newer: the `Taskfile` refuses an older Bash, and macOS ships 3.2. Docker and Node.js 24 are needed only for the image and the documentation site.
+
+<Steps>
+
+### Create the repository
+
+<Tabs items={['Button', 'GitHub CLI']}>
+  <Tab>
+
+    Open [github.com/octomation/go-service/generate](https://github.com/octomation/go-service/generate), or choose **Use this template** on the page of the repository, and pick the owner and the name.
+
+  </Tab>
+  <Tab>
+
+    ```sh
+    gh repo create my-org/my-service --template octomation/go-service --public --clone
+    ```
+
+  </Tab>
+</Tabs>
+
+The new repository holds the example service, its workflows, the release configuration and the documentation site.
+
+### Clone it
+
+```sh
+git clone https://github.com/my-org/my-service.git
+cd my-service
+```
+
+After `gh repo create --clone` the working copy is already in `my-service`: only enter it.
+
+### Rename the module
+
+The template is the module `go.octolab.org/template/service`. The command `init` of the `Taskfile` gives it your path.
+
+<Tabs items={['macOS', 'Linux']}>
+  <Tab>
+
+    ```sh
+    ./Taskfile init github.com/my-org/my-service
+    ```
+
+  </Tab>
+  <Tab>
+
+    `init` passes `-type file` to `find`, which the BSD `find` of macOS accepts and GNU `find` does not. Run its steps directly:
+
+    ```sh
+    go mod edit -module github.com/my-org/my-service
+    find . -type f -name '*.go' -exec sed -i 's|go.octolab.org/template/service|github.com/my-org/my-service|g' {} +
+    make tools format
+    ```
+
+  </Tab>
+</Tabs>
+
+`init` reads the current path with `go list -m`, sets the new one with `go mod edit -module`, replaces the old path in every `*.go` file, and runs `make tools format`: the pinned tools are installed into `bin/<os>/<arch>/`, and goimports regroups the imports.
+
+The generated API code needs one more pass. `api/rpc/v1/service.pb.go` keeps the Go package path inside a binary descriptor together with its length, so a replaced text no longer fits it. Put your path into the two `value` lines of `buf.gen.yaml`:
+
+```yaml filename="buf.gen.yaml"
+managed:
+  enabled: true
+  disable:
+    - file_option: go_package
+      module: buf.build/googleapis/googleapis
+  override:
+    - file_option: go_package_prefix
+      value: github.com/my-org/my-service
+    - file_option: go_package
+      path: api/rpc/v1/service.proto
+      value: github.com/my-org/my-service/api/rpc/v1
+```
+
+Then generate the code again:
+
+```sh
+./Taskfile protogen
+```
+
+`protogen` deletes the generated files, runs `buf generate` and `go mod tidy`, then `make format lint test`, and stops at the first command that fails. `buf generate` calls its plugins on buf.build, so it needs the network.
+
+### Set up the working copy
+
+```sh
+make setup
+```
+
+It sets `core.autocrlf` to `input`, copies the hooks `post-merge`, `pre-commit` and `pre-push` into `.git/hooks/`, downloads the modules and installs the pinned tools. From now on a commit compiles the code and its tests with `make go-check`, and a push runs `make check`.
+
+### Run the checks
+
+```sh
+make check
+```
+
+`check` is the default goal of the `Makefile`: `golangci-lint run ./...`, then `go test -race` on every package.
+
+### Run the example
+
+```sh
+make server install
+make client install
+source bin/activate
+server run
+```
+
+The two `install` commands build `./cmd/server` and `./cmd/client` into `bin/<os>/<arch>/`, and `bin/activate` puts that directory on your `PATH`. The server reads `config.toml` of the current directory and starts every transport. The order of the lines can differ:
+
+```text
+twirp server starts listening http://127.0.0.1:8080
+grpc server starts listening tcp://127.0.0.1:8891
+gateway starts listening http://127.0.0.1:8081
+profiler starts listening http://127.0.0.1:3360
+rpc server starts listening http://127.0.0.1:8890
+```
+
+Call it from a second terminal, in the same directory:
+
+```sh
+source bin/activate
+client hello World
+```
+
+```text
+Hello, World!
+```
+
+Stop the server with Ctrl-C.
+
+### Push
+
+```sh
+git add .
+git commit -m 'Rename the module'
+git push
+gh run list --limit 5
+```
+
+The `pre-push` hook runs `make check` first. On GitHub the push starts every workflow whose paths it touches. Here that is **Continuous integration**, which lints the code, tests it on Go 1.26, Go 1.27 and the latest Go, and checks the release configuration; **Deploy image validation**, which builds both images; and **Tools validation**, which installs the tools and checks their pins.
+
+</Steps>
+
+<Callout type="info">The documentation site is deployed to GitHub Pages from `main`, and a daily doctor compares Pages with `.github/settings.json`. Both need one setting on GitHub and one edit: see the section "Set up GitHub once" of [CI](/docs/ci/).</Callout>
+
+<Callout type="agent">Do the steps in this order and do not skip `protogen`: after `init` alone the descriptor embedded in `service.pb.go` is corrupt, and every package that imports the API can panic at start.</Callout>
+
+## Next
+
+The example is a scaffold: one Greeter service, two binaries, five listeners. Replace it with your own code piece by piece.
+
+<Cards>
+  <Card title="What's in the box" href="/docs/tour/">What to replace, what to keep, and where the name of the template still lives.</Card>
+  <Card title="API from one proto" href="/docs/api/">Change the proto, generate the code, implement the method.</Card>
+</Cards>

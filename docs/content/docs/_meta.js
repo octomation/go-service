@@ -1,0 +1,17 @@
+export default {
+  '-- start': { type: 'separator', title: 'Start' },
+  index: 'Quick start',
+  tour: "What's in the box",
+  '-- build': { type: 'separator', title: 'Build' },
+  workflow: 'Daily workflow',
+  api: 'API from one proto',
+  transports: 'Four transports',
+  configuration: 'Configuration',
+  '-- ship': { type: 'separator', title: 'Ship' },
+  ci: 'CI',
+  release: 'Releasing',
+  container: 'Container and deploy',
+  '-- keep': { type: 'separator', title: 'Keep' },
+  upkeep: 'Upkeep',
+  agents: 'For agents',
+}

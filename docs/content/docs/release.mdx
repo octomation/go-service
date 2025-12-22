@@ -1,0 +1,124 @@
+---
+title: Releasing
+description: A release is a note plus a signed tag. Write the note, check it and push the tag. The workflow publishes the GitHub release and the image, then the hubs.
+---
+
+A release is a note in `docs/content/changelog/vX.Y.Z.md` plus a signed annotated tag `vX.Y.Z` on `main`. The workflow **Continuous delivery**, `cd.yml`, does the rest.
+
+## Before the first release
+
+A repository made from the template still carries the names of the template in two files. Change them once:
+
+- `.goreleaser.yml`: `project_name`, which starts the names of the archives; the entry of `brews` with its `name`, `description` and `homepage`; and `images` of `dockers_v2`. The release pushes the image with the token of the workflow, so it must be an image of your owner: `ghcr.io/<owner>/<name>`.
+- `.github/workflows/cd.yml`: `notes-url` of the step "Check the release note" is the address of a note on the site of the template. Put the address of your site there and keep `{tag}` in it.
+
+Sign tags with a key that GitHub verifies.
+
+## Release
+
+<Steps>
+
+### Write the note
+
+Create `docs/content/changelog/v1.2.0.md`. Its first heading is the tag, a dash and a slogan of at most 48 characters that ends with a period:
+
+```text
+---
+title: v1.2.0 — Slogan of the release.
+description: One line of at most 400 characters that says what the release brings.
+---
+
+# v1.2.0 — Slogan of the release.
+
+What changed, for the people who use the project.
+```
+
+The front matter is optional. The heading becomes the title of the GitHub release, and the text below it becomes its body. The site finds the note by its file name and lists it on the releases page, so nothing else has to be edited: commit, push to `main` and wait for a green CI run. The notes of the template, such as [v1.1.1](/changelog/v1.1.1/), show the form.
+
+### Check it
+
+Run what the release job runs before it publishes:
+
+```sh
+make go-check go-deps-check go-deps-tidy go-generate git-check test
+```
+
+The template also previews the note the way its changelog will read it:
+
+```sh
+npx --yes github:octomation/changelog-action#b8f84e5eb6426046b8c981df3b0ed41fc1a4f7e2 preview --tag v1.2.0 --catalog-repository octolab/changelog --notes-url 'https://go-service.octolab.org/changelog/{tag}/' # v0.4.1
+```
+
+The command names the changelog and the site of the template. The release job checks the note with the same action before it builds anything, so a note it refuses stops the release before anything is published.
+
+### Tag and push
+
+```sh
+git tag -s v1.2.0 -m 'v1.2.0 — Slogan of the release.'
+git push origin v1.2.0
+```
+
+### Watch the run
+
+```sh
+gh run list --workflow cd.yml --limit 1
+gh run watch <run-id>
+```
+
+</Steps>
+
+## What the tag publishes
+
+The job `release` of `cd.yml` works in this order:
+
+1. It checks the note. A stable tag without a valid note stops here.
+2. It installs the tools and runs the checks and the tests on Go 1.27.
+3. GoReleaser v2.20.5 creates the **GitHub release**, with the title and the body of the note. It attaches one archive per platform, `<project_name>_<version>_<os>-<arch>.tar.gz` for Linux and macOS on amd64 and arm64, each with `server`, `client` and `LICENSE`, and the file `checksums.txt`.
+4. GoReleaser pushes the **image** for linux/amd64 and linux/arm64 to `ghcr.io` with the tags `vX.Y.Z`, `vX`, `vX.Y` and `latest`.
+
+Then the job `hub` calls `cd.hub.yml`, which publishes the release to the hubs of OctoLab:
+
+| Channel | What goes there | Repository |
+| --- | --- | --- |
+| Homebrew tap | The Formula `go-service`, which installs both binaries and their shell completions | `octolab/homebrew-tap` |
+| Install script | A script made from `.goreleaser.yml` at the tag | `octolab/install` |
+| Go module showcase | The card of the module and the import path | `octolab/vanity` |
+| Changelogs | One announcement of the release in each | `octolab/changelog`, `octopot/kamil.samigullin.info` |
+
+<Callout type="info">The job `hub`, the job `hub-check` of CI and the step that keeps the Formula run only in `octomation/go-service`. A repository made from the template publishes the GitHub release and the image, and nothing to the hubs. To publish there, connect the project with the skills of the hub actions, set the secrets `OCTOLAB_RELEASER_CLIENT_ID` and `OCTOLAB_RELEASER_KEY`, get the repository admitted by the owners of the hubs, and drop the condition on `github.repository`. [`AGENTS.md`](https://github.com/octomation/go-service/blob/main/AGENTS.md) has a block for each hub.</Callout>
+
+## Prereleases and snapshots
+
+- A tag with a suffix, such as `v1.2.0-rc.1`, is published as a prerelease titled by the tag. It needs no note. Its image gets that tag only, so `latest`, `vX` and `vX.Y` stay on the stable release, and the hubs get nothing.
+- A run started by hand on a branch builds a snapshot and publishes nothing:
+
+```sh
+gh workflow run cd.yml --ref my-branch
+```
+
+## Run it again
+
+Tags release one after the other. To run the failed jobs of a release once more:
+
+```sh
+gh run rerun <run-id> --failed
+```
+
+GitHub keeps one waiting run, so a third tag pushed while a release runs cancels the waiting one. Release the cancelled tag by a run on it:
+
+```sh
+gh workflow run cd.yml --ref v1.2.0
+```
+
+A run on a tag older than the newest stable one moves `latest`, `vX`, `vX.Y` and the mark Latest of the GitHub releases to that tag. Run the newest stable tag the same way afterwards, and they come back.
+
+To publish a released tag to the hubs again, for a new description or new topics, run the workflow `Hubs` by hand. Without the tag it takes the latest stable release:
+
+```sh
+gh workflow run cd.hub.yml -f tag=v1.2.0
+```
+
+<Cards>
+  <Card title="Container and deploy" href="/docs/container/">The image a release pushes, and how to run it.</Card>
+  <Card title="Upkeep" href="/docs/upkeep/">What keeps the repository healthy between releases.</Card>
+</Cards>

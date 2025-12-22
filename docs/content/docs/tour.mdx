@@ -1,0 +1,72 @@
+---
+title: What's in the box
+description: The map of the repository. What each directory and file is for, which of them are the example to replace and which are infrastructure to keep.
+---
+
+A repository made from the template holds two things: an example service that shows what the project can do, and the infrastructure around it. Replace the first with your own code, keep the second.
+
+## The example to replace
+
+| Path | What it shows |
+| --- | --- |
+| `api/rpc/v1/service.proto` | The API: one `GreeterService` with the methods `Hello` and `Sign`. |
+| `api/rpc/v1/*.go`, `api/rpc/v1/v1connect/` | The Go code buf generates from the proto for gRPC, Connect, the REST gateway and Twirp. Never edited by hand. |
+| `api/openapi/v1/openapi.yaml` | The OpenAPI specification of the REST routes, generated too. |
+| `cmd/server/`, `cmd/client/` | The two binaries, `server` and `client`. Each `main` builds its root command and adds `version`. |
+| `internal/command/` | The Cobra commands `server run`, `client hello` and `client sign`, and the rule that says which commands read the configuration. |
+| `internal/server/` | The handlers of the service: `Connect` for Connect, `GRPC` for gRPC and, wrapped, for Twirp. |
+| `internal/config/` | The structure `config.toml` is decoded into. |
+| `internal/generated/` | A test file that keeps `go.uber.org/mock/mockgen/model` among the dependencies for mockgen. |
+| `static.go` | The root package `service`. It embeds `LICENSE`, which the method `Sign` returns. |
+| `config.toml`, `deploy/config.toml` | The addresses of the transports: loopback for local work, all interfaces for the container. |
+| `tests/requests/` | Ready requests to every transport for the HTTP client of JetBrains IDEs. |
+| `README.md`, `docs/content/` | The texts of the template: the README, the pages of the site and the release notes in `docs/content/changelog/`. |
+| `.github/issues/`, `.github/roadmap/`, `.github/reviews/` | The backlog and the review reports of the template itself, kept as Markdown. They describe the template, not your project: delete them. |
+
+## Infrastructure to keep
+
+| Path | What it is for |
+| --- | --- |
+| `Makefile` | The targets for setup, formatting, linting, tests, builds and checks. |
+| `Taskfile`, `bin/lib/` | A task runner in Bash and its library: `init`, `refresh`, `protogen`, `docs`, `tools`. |
+| `bin/activate` | Puts the pinned tools on the `PATH` of your shell. The tools and the binaries you build land in `bin/<os>/<arch>/`, which Git ignores. |
+| `tools/` | A Go module of its own that pins the tools with `tool` directives. |
+| `buf.yaml`, `buf.gen.yaml`, `buf.lock` | buf: the module and its lint rules, the plugins and their versions, the pinned dependency. |
+| `.golangci.yml` | golangci-lint: the standard linters plus `bodyclose`, `exhaustive`, `gocritic` and `noctx`. |
+| `.goreleaser.yml` | The release: the archives of both binaries, the checksums, the Formula and the image. |
+| `Dockerfile` | The image of a release, around the binary GoReleaser builds. |
+| `deploy/` | An image that builds the server itself, the configuration for a container and a compose file. |
+| `docs/` | The documentation site, Nextra on Next.js, deployed to GitHub Pages. |
+| `.github/workflows/` | Twelve workflows, and a `README.md` that describes each of them. |
+| `.github/actions/notify/` | The composite action behind every `notify` job: a message to Slack. |
+| `.github/scripts/` | `tool-pins-check.mjs` and `pages.mjs`, the checks of the doctor. They need only Node.js. |
+| `.github/dependabot.yml` | Weekly updates of the actions, both Go modules, the site and the base image of `deploy/`. |
+| `.github/settings.json` | What the doctor expects of GitHub Pages: the domain, HTTPS, the build type. |
+| `.github/settings.yml` | Repository settings and labels for the Settings app, which is optional. |
+| `.github/self-control.md` | Open checks and waiting decisions that outlive a working session. |
+| `AGENTS.md` | The instructions for coding agents. |
+| `.env.example` | The variables the `Taskfile` loads from `.env`. |
+
+## Where the template is still named
+
+`./Taskfile init` renames the module in `go.mod` and in the Go files. These places keep the names of the template until you change them:
+
+| File | What to change |
+| --- | --- |
+| `buf.gen.yaml` | The Go package path, twice, and the title and description of the OpenAPI specification. |
+| `buf.yaml` | The module name `buf.build/octomation/go-service`. |
+| `.goreleaser.yml` | `project_name`, the Formula `go-service` with its description and homepage, and the image `ghcr.io/octomation/go-service`. |
+| `Dockerfile`, `deploy/Dockerfile` | The labels: title, description, source, author. |
+| `deploy/docker-compose.yml`, `bin/lib/tools/compose.bash` | The image and the name of the compose project. |
+| `.github/settings.json` | The Pages domain `go-service.octolab.org`. |
+| `.github/workflows/cd.yml` | The `notes-url` of the step that checks the release note. |
+| `.github/workflows/cd.hub.yml`, `.github/workflows/ci.yml` | The names of the project in the hubs of OctoLab. CI and the release call these jobs only in `octomation/go-service`. |
+| `config.toml`, `deploy/config.toml` | The links `docs` and `rfc` of the example feature. |
+| `README.md`, `AGENTS.md`, `docs/` | The texts. |
+
+<Callout type="info">The names of the binaries, `server` and `client`, are also in `.goreleaser.yml`, in both Dockerfiles, in the targets `server` and `client` of the `Makefile` and in the step "Check installation" of `ci.yml`. Rename them there together with the directories of `cmd/`.</Callout>
+
+<Cards>
+  <Card title="Daily workflow" href="/docs/workflow/">The Make targets, the Taskfile commands and the pinned tools.</Card>
+  <Card title="API from one proto" href="/docs/api/">Start the replacement with the proto file.</Card>
+</Cards>

@@ -1,0 +1,128 @@
+---
+title: API from one proto
+description: One proto file describes the service. buf generates from it the Go code of four transports and an OpenAPI specification of the REST routes.
+---
+
+The API of the example lives in one file, [`api/rpc/v1/service.proto`](https://github.com/octomation/go-service/blob/main/api/rpc/v1/service.proto). Everything else under `api/` is generated from it by buf and committed.
+
+## The proto
+
+```proto filename="api/rpc/v1/service.proto"
+syntax = 'proto3';
+
+package api.rpc.v1;
+
+import 'google/api/annotations.proto';
+
+option go_package = 'api/rpc/v1;v1';
+
+service GreeterService {
+  rpc Hello(HelloRequest) returns (HelloResponse) {
+    option (google.api.http) = {
+      post: '/v1/hello'
+      body: '*'
+    };
+  }
+  rpc Sign(SignRequest) returns (SignResponse) {
+    option (google.api.http) = {get: '/v1/sign'};
+  }
+}
+
+message HelloRequest {
+  string subject = 1;
+}
+
+message HelloResponse {
+  string text = 1;
+}
+
+message SignRequest {}
+
+message SignResponse {
+  bytes license = 1;
+}
+```
+
+`Hello` answers `Hello, <subject>!`. `Sign` returns the `LICENSE` file that `static.go` embeds. The `google.api.http` options give each method a REST route.
+
+## What buf generates
+
+`buf.gen.yaml` lists the plugins. Each writes one file:
+
+| File | Plugin | Holds |
+| --- | --- | --- |
+| `api/rpc/v1/service.pb.go` | `buf.build/protocolbuffers/go:v1.36.12` | The messages. |
+| `api/rpc/v1/service_grpc.pb.go` | `buf.build/grpc/go:v1.6.2` | The gRPC server and client. |
+| `api/rpc/v1/v1connect/service.connect.go` | `buf.build/connectrpc/go:v1.21.1` | The Connect handler and client. |
+| `api/rpc/v1/service.pb.gw.go` | `buf.build/grpc-ecosystem/gateway:v2.34.0` | The REST gateway. |
+| `api/rpc/v1/service.twirp.go` | `protoc-gen-twirp` of `tools/go.mod` | The Twirp server and client. |
+| `api/openapi/v1/openapi.yaml` | `buf.build/community/google-gnostic-openapi:v0.7.1` | The OpenAPI specification. |
+
+Five plugins run on buf.build at pinned versions, and the Twirp plugin runs locally from the tools module. The pins of the Go, Connect and gateway plugins equal the versions of their runtimes in `go.mod`, so the generated code and the library it calls always match.
+
+Managed mode of `buf.gen.yaml` sets the Go package of the file to `go.octolab.org/template/service/api/rpc/v1`, whatever the `go_package` option of the proto says. After you rename the module, that path is yours, see [Quick start](/docs/).
+
+`buf.yaml` declares the module and its rules: the `STANDARD` lint rules without `FIELD_NOT_REQUIRED` and `PACKAGE_NO_IMPORT_CYCLE`, no comment ignores, and the `FILE` rules for breaking changes, with three exceptions. `buf.lock` pins `buf.build/googleapis/googleapis`, the source of `google/api/annotations.proto`.
+
+## The REST routes and the OpenAPI specification
+
+| Route | Method | Body |
+| --- | --- | --- |
+| `POST /v1/hello` | `Hello` | The whole `HelloRequest` as JSON. |
+| `GET /v1/sign` | `Sign` | None. |
+
+`api/openapi/v1/openapi.yaml` is an OpenAPI 3.0.3 document of these two routes. Its schemas carry the full names of the messages, such as `api.rpc.v1.HelloRequest`, and `google.rpc.Status` is the error model. The title, the description and the version `1.0.0` come from the options of the plugin in `buf.gen.yaml`. The server does not serve the file: it is there for clients and documentation tools.
+
+## Change the API
+
+<Steps>
+
+### Edit the proto
+
+Add a field, a method or a message to `api/rpc/v1/service.proto`. A method that the gateway must serve needs a `google.api.http` option.
+
+### Lint it
+
+```sh
+source bin/activate
+buf lint
+```
+
+To see what the change breaks for existing clients, compare with `main`:
+
+```sh
+buf breaking --against '.git#branch=main'
+```
+
+### Generate the code
+
+```sh
+./Taskfile protogen
+```
+
+`protogen` deletes `api/openapi/v1`, the Go files of `api/rpc/v1` and its `v1connect` directory, runs `buf generate`, tidies the imports of the Twirp file, runs `go mod tidy` and ends with `make format lint test`. `buf generate` needs the network.
+
+### Implement the method
+
+Write the handler twice: on `Connect` in `internal/server/connect.go` and on `GRPC` in `internal/server/grpc.go`. Twirp and the gateway reuse the gRPC one. Both types embed the generated `Unimplemented` types, so the code compiles before the handler exists, and Connect and gRPC answer `unimplemented` until then.
+
+Add the command of the client next to `Hello` and `Sign` in `internal/command/client.go`.
+
+### Commit the result
+
+Commit the proto together with the generated files.
+
+</Steps>
+
+A new service, not only a new method, also needs its registration in `Run` of `internal/command/server.go`, once per transport.
+
+<Callout type="warning">No workflow runs buf today. A proto that breaks the lint rules, or generated code that lags behind the proto, reaches `main` unseen: run `buf lint` and `./Taskfile protogen` before you push.</Callout>
+
+## Keep the plugins in step
+
+Dependabot updates `go.mod` and does not read `buf.gen.yaml`. When it moves `google.golang.org/protobuf`, `connectrpc.com/connect` or `github.com/grpc-ecosystem/grpc-gateway/v2`, move the pin of the matching plugin to the same version and run `./Taskfile protogen`. `buf.build/grpc/go` has versions of its own: move it only when a new one is out.
+
+<Cards>
+  <Card title="Four transports" href="/docs/transports/">Where each generated server listens, and a request for each.</Card>
+  <Card title="Configuration" href="/docs/configuration/">The addresses of the transports and the file they come from.</Card>
+</Cards>

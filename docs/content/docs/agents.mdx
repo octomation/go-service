@@ -1,0 +1,96 @@
+---
+title: For agents
+description: How a coding agent works in a repository made from the template. What AGENTS.md holds, the order of the first steps, and the commands that prove the work.
+---
+
+The repository tells a coding agent what it needs in three files. Read them before the first change:
+
+| File | What it holds |
+| --- | --- |
+| [`AGENTS.md`](https://github.com/octomation/go-service/blob/main/AGENTS.md) | What the project is, how to read its examples, how a release is made, and one block for each hub. |
+| [`.github/self-control.md`](https://github.com/octomation/go-service/blob/main/.github/self-control.md) | The open checks and waiting decisions that outlive a working session. |
+| [`.github/workflows/README.md`](https://github.com/octomation/go-service/blob/main/.github/workflows/README.md) | Every workflow: its trigger, its jobs, its secrets, and the checks to run locally. |
+
+## AGENTS.md and its blocks
+
+`AGENTS.md` opens with the two facts that shape all work here. The project is a server and its client, released with GoReleaser together with a container image, and a documentation site. And the examples, in the code, the commands, the README and the documentation, are a scaffold that shows what such a project can do: a project made from the template replaces them with its own, and never treats them as defects to remove.
+
+The section "Releases" states the rule of a release: a signed annotated tag `vX.Y.Z` on `main`, with its note in `docs/content/changelog/vX.Y.Z.md`.
+
+The rest is five blocks. Each stands between a pair of HTML comments:
+
+| Block | Opening marker | What it tells |
+| --- | --- | --- |
+| How the hubs present this project | `<!-- hub:presentation v1 -->` | What the hubs read from the repository: the description, the website, the topics, the opening of the README, `docs/public/thumb.png` and `docs/public/icon.svg`. What to check for every release. |
+| Homebrew tap | `<!-- hub:brew v1 -->` | How the Formula goes from GoReleaser to the tap, and how to publish it again. |
+| Changelog | `<!-- hub:changelog v1 -->` | The form of a release note, the command that previews it, and how an announcement is written once. |
+| Install script | `<!-- hub:install v1 -->` | What the install script is made from, and what must stay stable in `.goreleaser.yml`. |
+| Go module showcase | `<!-- hub:vanity v1 -->` | How the card of the module is published, and the check to run before a tag. |
+
+The skills of the hub actions keep these blocks. The same holds for the workflows: the regions between `# hub:` markers in `ci.yml` and `cd.hub.yml` are rewritten on every run of a skill, all but `hub:publish:changelog`, which is kept by hand. Write your own instructions and steps outside the markers.
+
+## The first steps
+
+<Steps>
+
+### Read the three files
+
+Start with `AGENTS.md`. Then read `.github/self-control.md` for what is open, and `.github/workflows/README.md` for what CI will ask of the change.
+
+### Rename the module
+
+```sh
+./Taskfile init github.com/my-org/my-service
+```
+
+Then put the same path into the two `value` lines of `buf.gen.yaml` and generate the API code again:
+
+```sh
+./Taskfile protogen
+```
+
+Both commands, and the variant for Linux, are explained in [Quick start](/docs/).
+
+### Set up and prove the starting state
+
+```sh
+make setup
+make check
+```
+
+`make check` lints and tests. Start to change the code only when it passes.
+
+### Replace the example
+
+Work from the API outwards: the proto, then `./Taskfile protogen`, then the handlers in `internal/server/`, the commands in `internal/command/`, and the keys of `config.toml`. [What's in the box](/docs/tour/) lists what is the example and where the template is still named.
+
+### Prove the change
+
+```sh
+make check
+make tool-pins-check
+```
+
+Run `make check` after every change. Run `make tool-pins-check` when a workflow, `go.mod`, `tools/go.mod`, `README.md` or a page under `docs/content/` changed. Once the change is committed, `make fast-check` adds what CI and a release also check: the modules verify and have no known vulnerabilities, and `go mod tidy` and `go generate` change nothing. It ends with a check for a clean working tree, so it fails on uncommitted files.
+
+</Steps>
+
+## Rules that hold here
+
+- Never edit generated files: the Go files of `api/rpc/v1/` and `api/openapi/v1/openapi.yaml` come from the proto. Change `api/rpc/v1/service.proto` and run `./Taskfile protogen`.
+- State Go versions as `go.mod` and `GO_VERSIONS` of the `Makefile` have them. The pins checker reads `README.md` and `docs/content/` and fails CI on a version outside those lines.
+- Keep actions pinned to a commit SHA with the tag in a comment, as every workflow does.
+- A release needs its note first. A stable tag without a valid `docs/content/changelog/vX.Y.Z.md` stops the release job before it builds anything.
+- Put a check that must outlive your session into `.github/self-control.md`: when to look, what proves it, what to do if it fails. Remove the item once it is proven.
+- `.gitignore` keeps `.agents`, `.claude`, `.codex` and `.mcp.json` out of the repository: local settings of an agent are not committed.
+
+<Callout type="agent">The hubs of the template are not yours. The jobs `hub` and `hub-check` run only in `octomation/go-service`, and the names in `cd.hub.yml` belong to it. Do not remove the condition on `github.repository` until the project is connected to hubs of its own and admitted by their owners.</Callout>
+
+## Planned
+
+Agent skills that deploy a project from the template are planned for the next releases. Today the way is the one on this page: `AGENTS.md`, its blocks, and the commands of this documentation.
+
+<Cards>
+  <Card title="Quick start" href="/docs/">The same first steps, with every command and its effect.</Card>
+  <Card title="Releasing" href="/docs/release/">The note, the tag and what the workflows publish.</Card>
+</Cards>

@@ -1,0 +1,107 @@
+---
+title: Configuration
+description: Both binaries read config.toml of the current directory, or the file given with -c. Its keys, how to turn a transport off, and the variant for a container.
+---
+
+`server` and `client` read one TOML file, `config.toml` of the current directory, before any command except `version`, `help` and `completion`. The server takes the addresses to listen on from it, the client the address to call.
+
+## The file
+
+```toml filename="config.toml"
+name = "service"
+
+[[build.features]]
+enabled = true
+uid = "15c05532-6136-4e25-aed5-0c73f975ea40"
+name = "template"
+brief = "One possible example how to use features."
+docs = "https://go-service.octolab.org/"
+rfc = "https://github.com/octomation/go-service/discussions"
+
+[server.profile]
+address = "127.0.0.1:3360"
+secured = false
+
+[server.twirp]
+address = "127.0.0.1:8080"
+secured = false
+
+[server.gateway]
+address = "127.0.0.1:8081"
+secured = false
+
+[server.connect]
+address = "127.0.0.1:8890"
+secured = false
+
+[server.grpc]
+address = "127.0.0.1:8891"
+secured = false
+```
+
+| Key | What it does |
+| --- | --- |
+| `server.connect.address` | Where the Connect server listens, and where `client` sends its calls. |
+| `server.grpc.address` | Where the gRPC server listens. The gateway sends its calls there. |
+| `server.gateway.address` | Where the REST gateway listens. |
+| `server.twirp.address` | Where the Twirp server listens. |
+| `server.profile.address` | Where the profiler listens. |
+| `secured` | Selects `https://` in place of `http://` in the address the client calls and the server prints. The server itself always serves plain HTTP. |
+| `name`, `build.features` | Example data. The file decodes them into the structure, and no command of the example reads them. |
+
+The file is decoded into `config.Service` of `internal/config/service.go`. Keys match the names of its fields without regard to case. To add a setting, add a field there and a key here.
+
+## Turn a transport off
+
+A transport without an address does not start. Delete its section, or leave the address empty:
+
+```toml filename="config.toml"
+[server.connect]
+address = "127.0.0.1:8890"
+
+[server.grpc]
+address = "127.0.0.1:8891"
+```
+
+With this file `server run` starts gRPC and Connect only:
+
+```text
+grpc server starts listening tcp://127.0.0.1:8891
+rpc server starts listening http://127.0.0.1:8890
+```
+
+The gateway needs gRPC, so it starts only when both have an address. Connect always starts.
+
+## Another file
+
+The flag `-c`, or `--config`, names another file. Both binaries have it, and it stands before the command or after it:
+
+```sh
+server -c deploy/config.toml run
+server run -c deploy/config.toml
+```
+
+Without a file the command stops:
+
+```text
+Error: open config.toml: no such file or directory
+```
+
+<Callout type="info">The archives of a release and the Formula carry no `config.toml`. After such an installation take the file of the repository, or write your own, before `server run`.</Callout>
+
+## The flag `--host`
+
+`client` and `server run` have the flag `--host` for the Connect address. The file is read after the flags and wins, so the flag takes effect only when the file has no `server.connect.address`:
+
+```sh
+client --host 127.0.0.1:8890 hello World
+```
+
+## The variant for a container
+
+`deploy/config.toml` is the same file with `0.0.0.0` in place of `127.0.0.1`: inside a container the server must listen on all interfaces to be reachable through the published ports. Both images copy it to `/config.toml`, next to the binary, where `server run` finds it.
+
+<Cards>
+  <Card title="Container and deploy" href="/docs/container/">The images that carry the deploy variant.</Card>
+  <Card title="Four transports" href="/docs/transports/">A request for every address of the file.</Card>
+</Cards>

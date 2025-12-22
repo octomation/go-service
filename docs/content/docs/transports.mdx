@@ -1,0 +1,171 @@
+---
+title: Four transports
+description: server run serves one service over Connect, gRPC, a REST gateway and Twirp, with a profiler beside them. The address of each and a request that works.
+---
+
+`server run` starts five listeners in one process: the same `GreeterService` over four transports, and a profiler. The addresses below are those of `config.toml` in the repository.
+
+| Transport | Key in `config.toml` | Address | Path |
+| --- | --- | --- | --- |
+| Connect | `server.connect` | `127.0.0.1:8890` | `/api.rpc.v1.GreeterService/Hello` |
+| gRPC | `server.grpc` | `127.0.0.1:8891` | `api.rpc.v1.GreeterService/Hello` |
+| REST gateway | `server.gateway` | `127.0.0.1:8081` | `/v1/hello`, `/v1/sign` |
+| Twirp | `server.twirp` | `127.0.0.1:8080` | `/twirp/api.rpc.v1.GreeterService/Hello` |
+| Profiler | `server.profile` | `127.0.0.1:3360` | `/debug/pprof/` |
+
+## Start the server
+
+Build both binaries once and put them on `PATH`, as in [Quick start](/docs/):
+
+```sh
+make server install
+make client install
+source bin/activate
+```
+
+Then start the server in the directory of `config.toml`:
+
+```sh
+server run
+```
+
+```text
+twirp server starts listening http://127.0.0.1:8080
+grpc server starts listening tcp://127.0.0.1:8891
+gateway starts listening http://127.0.0.1:8081
+profiler starts listening http://127.0.0.1:3360
+rpc server starts listening http://127.0.0.1:8890
+```
+
+Each listener runs in its own goroutine, so the order of the lines can differ. Stop the server with Ctrl-C:
+
+```text
+rpc server status: http: Server closed
+shutting down rpc server: <nil>
+```
+
+## Connect
+
+The Connect server listens on HTTP/1.1 and on unencrypted HTTP/2. A unary call is a `POST` with a JSON body:
+
+```sh
+curl --header 'Content-Type: application/json' --data '{"subject": "World"}' http://127.0.0.1:8890/api.rpc.v1.GreeterService/Hello
+```
+
+```text
+{"text":"Hello, World!"}
+```
+
+The client of the example uses this transport:
+
+```sh
+client hello World
+```
+
+```text
+Hello, World!
+```
+
+`client hello` needs at least one argument and joins several with spaces. `client sign` calls `Sign` and prints the text of `LICENSE`:
+
+```sh
+client sign
+```
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2023 OctoLab, https://www.octolab.org/ <copyright@octolab.org>
+```
+
+The output goes on with the rest of the file.
+
+## gRPC
+
+The server registers no reflection service, and the proto imports `google/api/annotations.proto`, which is not in the repository. So grpcurl needs the schema as a descriptor set. buf builds it:
+
+```sh
+buf build --as-file-descriptor-set -o /tmp/service.binpb
+```
+
+Then call the method:
+
+```sh
+grpcurl -plaintext -protoset /tmp/service.binpb -d '{"subject": "World"}' 127.0.0.1:8891 api.rpc.v1.GreeterService/Hello
+```
+
+```text
+{
+  "text": "Hello, World!"
+}
+```
+
+buf can also make the call itself, with the schema of the current directory:
+
+```sh
+buf curl --schema . --protocol grpc --data '{"subject": "World"}' http://127.0.0.1:8891/api.rpc.v1.GreeterService/Hello
+```
+
+<Callout type="tip">The Connect handler speaks gRPC too: the same grpcurl call works against `127.0.0.1:8890`.</Callout>
+
+## REST gateway
+
+The gateway translates JSON over HTTP into calls to the gRPC address, so it starts only when gRPC is on.
+
+```sh
+curl --header 'Content-Type: application/json' --data '{"subject": "World"}' http://127.0.0.1:8081/v1/hello
+```
+
+```text
+{"text":"Hello, World!"}
+```
+
+```sh
+curl http://127.0.0.1:8081/v1/sign
+```
+
+```text
+{"license":"VGhlIE1JVCBMaWNlbnNlIChNSVQp..."}
+```
+
+`license` is a `bytes` field, so JSON carries the `LICENSE` file in base64. The value is cut short here.
+
+## Twirp
+
+Twirp is a `POST` with a JSON body under the prefix `/twirp`:
+
+```sh
+curl --header 'Content-Type: application/json' --data '{"subject": "World"}' http://127.0.0.1:8080/twirp/api.rpc.v1.GreeterService/Hello
+```
+
+```text
+{"text":"Hello, World!"}
+```
+
+`Sign` takes an empty message:
+
+```sh
+curl --header 'Content-Type: application/json' --data '{}' http://127.0.0.1:8080/twirp/api.rpc.v1.GreeterService/Sign
+```
+
+## Profiler
+
+The profiler is `net/http/pprof` on a port of its own:
+
+```sh
+curl http://127.0.0.1:3360/debug/pprof/
+go tool pprof http://127.0.0.1:3360/debug/pprof/heap
+```
+
+The first command returns the index of the profiles. The second one fetches the heap profile and opens it in the interactive shell of pprof.
+
+## Where it is wired
+
+`Run` in `internal/command/server.go` starts the listeners, and `internal/server/` holds the handlers. A transport whose address is empty is not started, except Connect, which always is: see [Configuration](/docs/configuration/).
+
+`tests/requests/service.http` holds the same requests for the HTTP client of JetBrains IDEs, with the addresses in `tests/requests/http-client.env.json`.
+
+<Cards>
+  <Card title="Configuration" href="/docs/configuration/">Change the addresses, turn a transport off, use another file.</Card>
+  <Card title="Container and deploy" href="/docs/container/">The same five ports in an image.</Card>
+</Cards>

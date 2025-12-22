@@ -1,0 +1,120 @@
+---
+title: Container and deploy
+description: Two Dockerfiles, one image on ghcr.io and a compose file. How the image is built, what is inside it, how to run it and what to rename.
+---
+
+The service ships as an image with one binary, `server`, and one file, `/config.toml`. Two Dockerfiles build it: one for a release, one for everything else.
+
+## Two Dockerfiles
+
+| File | Builds | Used by |
+| --- | --- | --- |
+| `Dockerfile` | An image around a `server` that is already built. It copies `$TARGETPLATFORM/server` from the build context. | GoReleaser, on a tag |
+| `deploy/Dockerfile` | The server itself, on `golang:1.27-alpine`, then the same image. | You, and CI |
+
+Both end the same way: `FROM scratch`, the binary and `deploy/config.toml` at the root, the ports 3360, 8080, 8081, 8890 and 8891 exposed, and `server run` as the command. These are the last lines of the release `Dockerfile`, after `FROM scratch` and the labels:
+
+```dockerfile filename="Dockerfile"
+ARG TARGETPLATFORM
+COPY $TARGETPLATFORM/server /
+COPY deploy/config.toml /
+EXPOSE 3360 8080 8081 8890 8891
+
+ENTRYPOINT ["/server"]
+CMD ["run"]
+```
+
+## Build and run it
+
+<Steps>
+
+### Build the image
+
+```sh
+docker build --file deploy/Dockerfile --tag service:deploy .
+```
+
+The build compiles `./cmd/server` without cgo and with `-trimpath`. The build argument `ldflags` replaces the default `-s -w`, for example to set `main.version`.
+
+### Run it
+
+```sh
+docker run --rm -p 8890:8890 service:deploy
+```
+
+The image listens on all interfaces, as `deploy/config.toml` says. Publish a port for each transport you need.
+
+### Call it
+
+`config.toml` of the repository points the client at `127.0.0.1:8890`, the port you published. With `client` installed as in [Quick start](/docs/), call the server from the root of the repository:
+
+```sh
+client hello World
+```
+
+```text
+Hello, World!
+```
+
+</Steps>
+
+To run with another configuration, mount it over the file of the image. Keep `0.0.0.0` in its addresses:
+
+```sh
+docker run --rm -p 8890:8890 -v "$PWD/deploy/config.toml:/config.toml:ro" service:deploy
+```
+
+## The image of a release
+
+On a tag GoReleaser builds `server` for linux/amd64 and linux/arm64, builds the root `Dockerfile` around each, and pushes one image for both platforms to `ghcr.io`. The image of the template is `ghcr.io/octomation/go-service`:
+
+```sh
+docker run --rm -p 8890:8890 ghcr.io/octomation/go-service:v1.1.1
+```
+
+A stable release `vX.Y.Z` moves four tags: `vX.Y.Z`, `vX`, `vX.Y` and `latest`. A prerelease gets its own tag only. The labels of the image carry the commit, the date and the version.
+
+## Compose
+
+`deploy/docker-compose.yml` runs the published image with all five ports:
+
+```yaml filename="deploy/docker-compose.yml"
+services:
+  service:
+    image: ghcr.io/octomation/go-service:latest
+    ports:
+      - '3360:3360'
+      - '8080:8080'
+      - '8081:8081'
+      - '8890:8890'
+      - '8891:8891'
+```
+
+Three helpers of the `Taskfile` wrap `docker compose` with this file and the project name `go-service`. Their names start with `@`, so `./Taskfile help` does not list them:
+
+```sh
+./Taskfile @up
+./Taskfile @down
+./Taskfile @destroy
+```
+
+`@up` starts the service in the background, `@down` stops it, and `@destroy` also removes the volumes.
+
+## What CI checks
+
+The workflow **Deploy image validation**, `ci.deploy.yml`, builds both images on every change of `Dockerfile`, `.dockerignore`, `deploy/`, `go.mod` or `go.sum`. For the release `Dockerfile` a `go build` for linux/amd64 stands in for GoReleaser. Nothing is pushed. Dependabot watches the base image of `deploy/Dockerfile` every week.
+
+## Make it yours
+
+| File | What to change |
+| --- | --- |
+| `.goreleaser.yml` | `images` of `dockers_v2`: `ghcr.io/<owner>/<name>`. |
+| `Dockerfile`, `deploy/Dockerfile` | The labels: title, description, source, author. |
+| `deploy/docker-compose.yml` | The image. |
+| `bin/lib/tools/compose.bash` | The project name after `-p`. |
+| `deploy/config.toml` | The addresses, when your service listens elsewhere. Keep `EXPOSE` of both Dockerfiles and the ports of the compose file in step. |
+
+<Cards>
+  <Card title="Releasing" href="/docs/release/">The tag that builds and pushes the image.</Card>
+  <Card title="Configuration" href="/docs/configuration/">The file the image carries.</Card>
+</Cards>

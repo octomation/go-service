@@ -1,0 +1,86 @@
+---
+title: Upkeep
+description: What keeps the repository healthy without you. Dependabot groups and cooldown, the cleanup workflows, the daily doctor, pinned actions and narrow permissions.
+---
+
+Between releases the repository looks after itself: Dependabot proposes updates, four workflows clean up, and a doctor compares the repository with GitHub every day.
+
+## Dependabot
+
+`.github/dependabot.yml` has five entries. All of them run weekly, on Monday at 05:00 UTC, wait 7 days after an upstream release before they propose it, and keep at most 30 pull requests open.
+
+| Ecosystem | Directory | Group | Commit prefix |
+| --- | --- | --- | --- |
+| `github-actions` | `/` and `/.github/actions/*` | `actions`: minor and patch updates in one pull request | `ci/cd` |
+| `gomod` | `/` | `modules`: minor and patch updates in one pull request | `feat` |
+| `npm` | `/docs/` | `docs`: minor and patch updates in one pull request | `docs` |
+| `gomod` | `/tools/` | `tools`: every version update in one pull request | `tools` |
+| `docker` | `/deploy/` | none | `ci/cd` |
+
+Each grouped entry has a second group for security updates, such as `modules-security`. A major update of an action, a module or a package of the site comes as a pull request of its own.
+
+Two things Dependabot does not see:
+
+- `buf.gen.yaml`. When the Go, Connect or gateway runtime moves in `go.mod`, move the pin of its plugin too, see [API from one proto](/docs/api/).
+- The versions that workflows pin for a tool or for Go. The pins checker below catches those.
+
+## Cleanup workflows
+
+| Workflow | File | Runs | Does |
+| --- | --- | --- | --- |
+| Workflow caches cleanup | `cleanup.caches.yml` | Day 1 of the month, 06:00 UTC | Deletes every Actions cache. |
+| Workflow caches warmup | `warmup.caches.yml` | After the caches cleanup | Fills the caches again: the Go modules for each Go of the matrix, the dependencies of the site, the tools. |
+| Pull request caches cleanup | `cleanup.pulls.yml` | When a pull request closes, and daily at 06:00 UTC | Deletes the caches of closed pull requests. |
+| Workflow runs cleanup | `cleanup.runs.yml` | Day 2 of the month, 06:00 UTC | Deletes completed runs older than 7 days. |
+| Stale issues cleanup | `cleanup.stale.yml` | Daily, 06:00 UTC | Marks an issue or a pull request `status: stale` after 30 days without activity and closes it 7 days later. |
+
+Issues and pull requests with an assignee, a milestone or the label `status: pending` never go stale. Started by hand, the runs cleanup takes the name of a workflow and a dry run, and keeps no runs of the last days.
+
+<Callout type="warning">Do not start a cleanup by hand to see what it does: it deletes data. The runs cleanup has the input `dry_run` for that.</Callout>
+
+## The doctor
+
+The workflow **Repository doctor**, `doctor.yml`, runs every day at 06:00 UTC and checks what no push can trigger:
+
+1. GitHub Pages builds from GitHub Actions, with the domain and the HTTPS enforcement that `.github/settings.json` declares.
+2. The live site serves its pages, its assets and its own 404 page over HTTPS only, and names itself by that address.
+3. The tool pins agree.
+4. The credentials of the hubs still work. Without the secrets `OCTOLAB_RELEASER_CLIENT_ID` and `OCTOLAB_RELEASER_KEY` it warns and skips this step.
+
+Each problem is printed with what to fix and where. Run the first three checks on your machine, with Node.js and a `gh` that is logged in:
+
+```sh
+make doctor
+```
+
+## The pins checker
+
+```sh
+make tool-pins-check
+```
+
+When every pin agrees, it prints one line that starts with `tool-pins:` and counts the pins by tool and version. It needs only Node.js.
+
+`make go-tools-update` and Dependabot move modules only. The checker holds together what they leave behind:
+
+- The golangci-lint version that the lint job passes to its action is the one `tools/go.mod` requires.
+- Every Go version in `go.mod`, `tools/go.mod`, the workflows and the docs is on a line of `GO_VERSIONS` in the `Makefile`.
+- The `go` line of `go.mod` is the oldest of those lines, and the test matrix of `ci.yml` tests each of them.
+- The workflows agree on one Node.js version.
+
+It runs in the lint job of CI, in Tools validation and in the doctor. A stale pin is printed as `tool-pins: <file>:<line>: <problem>`.
+
+## Pinned actions and permissions
+
+- Every action from outside the organization, `actions/*` included, is pinned to the full commit SHA of a release, with the tag in a comment: `uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1`. A tag that moves cannot change the code that runs with your token. Dependabot updates the SHA and its comment together.
+- Every workflow starts with `permissions: contents: read`. A job that publishes or deletes asks for more by itself: the release job for `contents: write` and `packages: write`, the Pages deployment for `pages: write` and `id-token: write`, the cleanups for `actions: write`.
+- The only secret the template needs is optional: `SLACK_WEBHOOK` for the notifications. The two secrets of the hubs matter only once the project is connected to them.
+
+## Open checks
+
+[`.github/self-control.md`](https://github.com/octomation/go-service/blob/main/.github/self-control.md) lists the checks that outlive a working session: what to look at when an upstream release arrives, and what to do after Dependabot fails or a security alert opens. Its items are those of the template: drop the ones that do not apply to your project and add your own.
+
+<Cards>
+  <Card title="For agents" href="/docs/agents/">How a coding agent works in this repository.</Card>
+  <Card title="CI" href="/docs/ci/">The checks that run on every change.</Card>
+</Cards>
