@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#2f7fc1"/>
-  <path d="M12 12 L52 52 H12 Z M22 32 V45 H35 Z M12 21 h6 v2 h-6 Z M12 27 h4 v2 h-4 Z M12 33 h6 v2 h-6 Z M12 39 h4 v2 h-4 Z" fill="#f8f8fc" fill-rule="evenodd"/>
+  <rect width="64" height="64" rx="14" fill="#08090b"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#ff7a45" stroke-opacity="0.34" stroke-width="1.5"/>
+  <g transform="translate(11 11) scale(1.75)"><ellipse cx="12" cy="12" rx="10.2" ry="4.3" transform="rotate(-27 12 12)" stroke="#f4f4f1" stroke-width="1.5" fill="none"/><rect x="9.2" y="9.2" width="5.6" height="5.6" fill="#ff7a45"/><rect x="19.2" y="5.4" width="3" height="3" fill="#f4f4f1"/></g>
 </svg>
