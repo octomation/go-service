@@ -1,0 +1,308 @@
+/* The scene of the service: one method, four transports. */
+
+.ways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  background: oklch(0.09 0.012 var(--hue) / 0.8);
+  backdrop-filter: blur(18px);
+  font-family: var(--font-mono);
+}
+
+.ways-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+}
+
+.ways-tabs button {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px 13px;
+  text-align: left;
+  color: var(--ink-3);
+  transition:
+    color 0.25s var(--ease),
+    background 0.25s var(--ease);
+}
+
+.ways-tabs button + button {
+  border-left: 1px solid var(--line);
+}
+
+.ways-tabs b {
+  font-family: var(--font-display);
+  font-stretch: var(--wdth);
+  font-size: 1.02rem;
+  font-weight: 680;
+  letter-spacing: -0.01em;
+}
+
+.ways-tabs span {
+  font-size: 0.7rem;
+  color: var(--ink-4);
+  transition: color 0.25s var(--ease);
+}
+
+.ways-tabs button:hover {
+  color: var(--ink);
+}
+
+.ways-tabs button[aria-selected='true'] {
+  color: var(--ink);
+  background: var(--accent-faint);
+}
+
+.ways-tabs button[aria-selected='true'] span {
+  color: var(--accent);
+}
+
+.ways-tabs button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px 0;
+  height: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--accent);
+  scale: 0 1;
+  transition: scale 0.4s var(--ease-out);
+}
+
+.ways-tabs button[aria-selected='true']::after {
+  scale: 1 1;
+}
+
+.ways-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 18px 20px 18px;
+}
+
+.ways-ask {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(1.2rem, 2.2vw, 1.7rem);
+  letter-spacing: -0.02em;
+}
+
+.ways-ask label {
+  color: var(--ink-3);
+}
+
+.ways-ask input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  color: var(--accent);
+  caret-color: var(--accent);
+}
+
+.ways-send {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-text);
+  font-size: 0.9rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  transition:
+    translate 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+
+.ways-send:hover {
+  translate: 0 -1px;
+  box-shadow: 0 8px 26px -8px var(--accent);
+}
+
+.ways-io {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.ways-box > p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+
+.ways-box button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+
+.ways-box button svg {
+  width: 13px;
+  height: 13px;
+}
+
+.ways-box button:hover {
+  color: var(--ink);
+  background: oklch(1 0 0 / 0.07);
+}
+
+.ways-box button[data-done],
+.ways-box em {
+  color: var(--accent);
+  font-style: normal;
+}
+
+.ways-box[data-state='idle'] em {
+  color: var(--ink-4);
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+
+.ways-box pre {
+  display: grid;
+  margin: 6px 0 0;
+  padding: 12px 14px;
+  min-height: 3.4em;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: oklch(0 0 0 / 0.3);
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  line-height: 1.65;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.ways-box pre code {
+  white-space: pre;
+}
+
+.ways-box[data-state='answered'] pre {
+  border-color: var(--accent-line);
+  color: var(--ink);
+}
+
+.ways-box[data-state='answered'] pre code {
+  animation: ways-in 0.5s var(--ease-out) both;
+}
+
+/* the request on its way: a light runs along the box */
+.ways-box[data-state='sent'] pre {
+  background:
+    linear-gradient(90deg, transparent, var(--accent-soft), transparent) 0 0 / 40% 100% no-repeat,
+    oklch(0 0 0 / 0.3);
+  animation: ways-run 0.52s linear both;
+}
+
+.ways-wait {
+  color: var(--ink-4);
+  font-family: var(--font-text);
+}
+
+@keyframes ways-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+@keyframes ways-run {
+  from {
+    background-position:
+      -40% 0,
+      0 0;
+  }
+
+  to {
+    background-position:
+      140% 0,
+      0 0;
+  }
+}
+
+.ways-note {
+  min-height: 2.9em;
+  color: var(--ink-3);
+  font-family: var(--font-text);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.ways-proto {
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--line);
+  background: oklch(0 0 0 / 0.22);
+}
+
+.ways-proto > p {
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-4);
+}
+
+.ways-proto pre {
+  display: grid;
+  margin: 8px 0 0;
+  overflow-x: auto;
+  color: var(--ink-3);
+  font-size: 0.76rem;
+  line-height: 1.6;
+  scrollbar-width: none;
+}
+
+.ways-proto code {
+  white-space: pre;
+}
+
+.ways-proto b {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .ways-tabs button {
+    padding: 11px 10px 10px;
+  }
+
+  .ways-tabs b {
+    font-size: 0.86rem;
+  }
+
+  .ways-box pre {
+    font-size: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ways-box[data-state='answered'] pre code,
+  .ways-box[data-state='sent'] pre {
+    animation: none;
+  }
+}
