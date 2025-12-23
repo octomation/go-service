@@ -69,7 +69,7 @@ docker run --rm -p 8890:8890 -v "$PWD/deploy/config.toml:/config.toml:ro" servic
 On a tag GoReleaser builds `server` for linux/amd64 and linux/arm64, builds the root `Dockerfile` around each, and pushes one image for both platforms to `ghcr.io`. The image of the template is `ghcr.io/octomation/go-service`:
 
 ```sh
-docker run --rm -p 8890:8890 ghcr.io/octomation/go-service:v1.1.1
+docker run --rm -p 8890:8890 ghcr.io/octomation/go-service:v1.2.0
 ```
 
 A stable release `vX.Y.Z` moves four tags: `vX.Y.Z`, `vX`, `vX.Y` and `latest`. A prerelease gets its own tag only. The labels of the image carry the commit, the date and the version.

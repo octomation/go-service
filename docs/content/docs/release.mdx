@@ -20,15 +20,15 @@ Sign tags with a key that GitHub verifies.
 
 ### Write the note
 
-Create `docs/content/changelog/v1.2.0.md`. Its first heading is the tag, a dash and a slogan of at most 48 characters that ends with a period:
+Create `docs/content/changelog/v1.3.0.md`. Its first heading is the tag, a dash and a slogan of at most 48 characters that ends with a period:
 
 ```text
 ---
-title: v1.2.0 — Slogan of the release.
+title: v1.3.0 — Slogan of the release.
 description: One line of at most 400 characters that says what the release brings.
 ---
 
-# v1.2.0 — Slogan of the release.
+# v1.3.0 — Slogan of the release.
 
 What changed, for the people who use the project.
 ```
@@ -46,7 +46,7 @@ make go-check go-deps-check go-deps-tidy go-generate git-check test
 The template also previews the note the way its changelog will read it:
 
 ```sh
-npx --yes github:octomation/changelog-action#b8f84e5eb6426046b8c981df3b0ed41fc1a4f7e2 preview --tag v1.2.0 --catalog-repository octolab/changelog --notes-url 'https://go-service.octolab.org/changelog/{tag}/' # v0.4.1
+npx --yes github:octomation/changelog-action#b8f84e5eb6426046b8c981df3b0ed41fc1a4f7e2 preview --tag v1.3.0 --catalog-repository octolab/changelog --notes-url 'https://go-service.octolab.org/changelog/{tag}/' # v0.4.1
 ```
 
 The command names the changelog and the site of the template. The release job checks the note with the same action before it builds anything, so a note it refuses stops the release before anything is published.
@@ -54,8 +54,8 @@ The command names the changelog and the site of the template. The release job ch
 ### Tag and push
 
 ```sh
-git tag -s v1.2.0 -m 'v1.2.0 — Slogan of the release.'
-git push origin v1.2.0
+git tag -s v1.3.0 -m 'v1.3.0 — Slogan of the release.'
+git push origin v1.3.0
 ```
 
 ### Watch the run
@@ -89,7 +89,7 @@ Then the job `hub` calls `cd.hub.yml`, which publishes the release to the hubs o
 
 ## Prereleases and snapshots
 
-- A tag with a suffix, such as `v1.2.0-rc.1`, is published as a prerelease titled by the tag. It needs no note. Its image gets that tag only, so `latest`, `vX` and `vX.Y` stay on the stable release, and the hubs get nothing.
+- A tag with a suffix, such as `v1.3.0-rc.1`, is published as a prerelease titled by the tag. It needs no note. Its image gets that tag only, so `latest`, `vX` and `vX.Y` stay on the stable release, and the hubs get nothing.
 - A run started by hand on a branch builds a snapshot and publishes nothing:
 
 ```sh
@@ -107,7 +107,7 @@ gh run rerun <run-id> --failed
 GitHub keeps one waiting run, so a third tag pushed while a release runs cancels the waiting one. Release the cancelled tag by a run on it:
 
 ```sh
-gh workflow run cd.yml --ref v1.2.0
+gh workflow run cd.yml --ref v1.3.0
 ```
 
 A run on a tag older than the newest stable one moves `latest`, `vX`, `vX.Y` and the mark Latest of the GitHub releases to that tag. Run the newest stable tag the same way afterwards, and they come back.
@@ -115,7 +115,7 @@ A run on a tag older than the newest stable one moves `latest`, `vX`, `vX.Y` and
 To publish a released tag to the hubs again, for a new description or new topics, run the workflow `Hubs` by hand. Without the tag it takes the latest stable release:
 
 ```sh
-gh workflow run cd.hub.yml -f tag=v1.2.0
+gh workflow run cd.hub.yml -f tag=v1.3.0
 ```
 
 <Cards>
