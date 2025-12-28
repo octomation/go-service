@@ -73,7 +73,7 @@ It runs in the lint job of CI, in Tools validation and in the doctor. A stale pi
 ## Pinned actions and permissions
 
 - Every action from outside the organization, `actions/*` included, is pinned to the full commit SHA of a release, with the tag in a comment: `uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1`. A tag that moves cannot change the code that runs with your token. Dependabot updates the SHA and its comment together.
-- Every workflow starts with `permissions: contents: read`. A job that publishes or deletes asks for more by itself: the release job for `contents: write` and `packages: write`, the Pages deployment for `pages: write` and `id-token: write`, the cleanups for `actions: write`.
+- Every workflow starts with `permissions: contents: read`. A job that publishes or deletes asks for more by itself: the release job for `contents: write` and `packages: write`, the Pages deployment for `pages: write` and `id-token: write`, the cleanups and the job `site` of `cd.yml`, which runs Documentation delivery after a release, for `actions: write`.
 - The only secret the template needs is optional: `SLACK_WEBHOOK` for the notifications. The two secrets of the hubs matter only once the project is connected to them.
 
 ## Open checks

@@ -76,6 +76,8 @@ The job `release` of `cd.yml` works in this order:
 3. GoReleaser v2.20.5 creates the **GitHub release**, with the title and the body of the note. It attaches one archive per platform, `<project_name>_<version>_<os>-<arch>.tar.gz` for Linux and macOS on amd64 and arm64, each with `server`, `client` and `LICENSE`, and the file `checksums.txt`.
 4. GoReleaser pushes the **image** for linux/amd64 and linux/arm64 to `ghcr.io` with the tags `vX.Y.Z`, `vX`, `vX.Y` and `latest`.
 
+When `release` is green, the job `site` runs **Documentation delivery** on `main`, so the site names the new release in its commands, its feed and its sitemap. It runs in a repository made from the template too.
+
 Then the job `hub` calls `cd.hub.yml`, which publishes the release to the hubs of OctoLab:
 
 | Channel | What goes there | Repository |
