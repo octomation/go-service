@@ -1,15 +1,30 @@
 ---
 title: For agents
 description: How a coding agent works in a repository made from the template. What AGENTS.md holds, the order of the first steps, and the commands that prove the work.
+stop_if:
+  - condition: The next step creates a repository with `gh repo create`, and the person has not named the owner, the name and the visibility.
+    action: Stop and ask for them. Offer `--private`; choose `--public` only when the person asks, for example for GitHub Pages on a free plan.
+  - condition: A step needs the Pages settings of the repository, a secret, the visibility of the image on `ghcr.io`, or the admission of the repository to a hub.
+    action: Stop before the step. Name it in your report, because a person does it.
+  - condition: The next step is to create or push the release tag, and the person has not asked for it.
+    action: Stop. Prepare the note in `docs/content/changelog/`, run `make check`, and hand them over.
+  - condition: A command would start a cleanup workflow.
+    action: Do not start it. The cleanups delete caches and workflow runs, and close issues and pull requests.
+  - condition: A command would run `make clean` or `make drop`.
+    action: Do not run it. `make clean` empties the Go module cache of the machine, and `make drop` also runs `git clean -fdx`, which deletes the untracked and ignored files.
+  - condition: A command would run `./Taskfile @destroy`, and the person has not asked for it.
+    action: Do not run it. It runs `docker compose down -v`, which deletes the volumes of the service and their data.
+  - condition: A change would edit the generated code of `api/rpc/v1/` or `api/openapi/v1/openapi.yaml` by hand.
+    action: Change `api/rpc/v1/service.proto` instead and run `./Taskfile protogen`.
 ---
 
 The repository tells a coding agent what it needs in three files. Read them before the first change:
 
 | File | What it holds |
 | --- | --- |
-| [`AGENTS.md`](https://github.com/octomation/go-service/blob/main/AGENTS.md) | What the project is, how to read its examples, how a release is made, and one block for each hub. |
-| [`.github/self-control.md`](https://github.com/octomation/go-service/blob/main/.github/self-control.md) | The open checks and waiting decisions that outlive a working session. |
-| [`.github/workflows/README.md`](https://github.com/octomation/go-service/blob/main/.github/workflows/README.md) | Every workflow: its trigger, its jobs, its secrets, and the checks to run locally. |
+| <RepoFile path="AGENTS.md" /> | What the project is, how to read its examples, how a release is made, and one block for each hub. |
+| <RepoFile path=".github/self-control.md" /> | The open checks and waiting decisions that outlive a working session. |
+| <RepoFile path=".github/workflows/README.md" /> | Every workflow: its trigger, its jobs, its secrets, and the checks to run locally. |
 
 ## AGENTS.md and its blocks
 
@@ -74,6 +89,12 @@ make tool-pins-check
 Run `make check` after every change. Run `make tool-pins-check` when a workflow, `go.mod`, `tools/go.mod`, `README.md` or a page under `docs/content/` changed. Once the change is committed, `make fast-check` adds what CI and a release also check: the modules verify and have no known vulnerabilities, and `go mod tidy` and `go generate` change nothing. It ends with a check for a clean working tree, so it fails on uncommitted files.
 
 </Steps>
+
+## When to stop
+
+These rules say when an agent stops and what it does instead. The record of this page, `index.json`, carries the same rules as `stop_if`.
+
+<StopIf rules={metadata.stop_if} />
 
 ## Rules that hold here
 
