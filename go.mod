@@ -15,7 +15,7 @@ require (
 	go.octolab.org/toolkit/config v0.0.5
 	go.uber.org/mock v0.6.0
 	google.golang.org/genproto/googleapis/api v0.0.0-20261110000943-09e21b237f2c
-	google.golang.org/grpc v1.85.1
+	google.golang.org/grpc v1.86.0
 	google.golang.org/protobuf v1.36.12
 )
 
