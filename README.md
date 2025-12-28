@@ -176,30 +176,30 @@ $ brew install --formula octolab/tap/go-service
 ```
 
 The Formula and its card are on [brew.octolab.org](https://brew.octolab.org/catalog/go-service/).
+It installs the current Formula, with both binaries, and pins no version.
 
 ### Binary
 
 ```bash
-$ curl -sSf https://install.octolab.org/go-service | sh
+$ curl -sSf https://install.octolab.org/go-service | sh -s -- -b ~/.local/bin vX.Y.Z
 # or
-$ wget -qO- https://install.octolab.org/go-service | sh
+$ wget -qO- https://install.octolab.org/go-service | sh -s -- -b ~/.local/bin vX.Y.Z
 ```
 
-The script installs `server` and `client` of the latest release into `./bin`. Pass `-b` to choose another directory and a tag to pin the version:
-
-```bash
-$ curl -sSf https://install.octolab.org/go-service | sh -s -- -b ~/.local/bin v1.0.0
-```
+The script installs `server` and `client` of the release `vX.Y.Z` into `~/.local/bin`;
+`vX.Y.Z` is a release from [the release notes](https://go-service.octolab.org/changelog/).
+Without arguments it installs the latest release into `./bin`. Read the script
+before you pipe it into a shell.
 
 > Don't forget about [security](https://www.idontplaydarts.com/2016/04/detecting-curl-pipe-bash-server-side/).
 
 ### Source
 
-Install the latest release with Go 1.26 or newer, no checkout needed:
+Install a release with Go 1.26 or newer, no checkout needed:
 
 ```bash
-$ go install go.octolab.org/template/service/cmd/client@latest
-$ go install go.octolab.org/template/service/cmd/server@latest
+$ go install go.octolab.org/template/service/cmd/client@vX.Y.Z
+$ go install go.octolab.org/template/service/cmd/server@vX.Y.Z
 ```
 
 ### The configuration file
