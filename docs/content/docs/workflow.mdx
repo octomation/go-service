@@ -30,7 +30,7 @@ A working day needs Make targets and a few Taskfile commands. Make finds the pin
 
 <Callout type="warning">The test binary of a package gets one second: `TIMEOUT ?= 1s` in the `Makefile`. Give slower tests more with `TIMEOUT=5s make test`.</Callout>
 
-<Callout type="warning">`make clean` runs `go clean -modcache`, which empties the module cache of the whole machine, and `make drop` adds `git clean -fdx`, which deletes every untracked file.</Callout>
+<Callout type="warning">`make clean` runs `go clean -modcache`, which empties the module cache of the whole machine, and `make drop` adds `git clean -fdx`, which deletes the untracked and ignored files.</Callout>
 
 ## Taskfile
 

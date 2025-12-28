@@ -13,7 +13,7 @@ export const copy = {
     view: { x: 0.43 },
     facts: [
       { value: '4 protocols', label: 'from one protobuf file' },
-      { value: 'Go 1.26 · 1.27', label: 'and the latest, on every push' },
+      { value: 'Go 1.26 · 1.27', label: 'and the latest, on every change of the code' },
       { value: '2 architectures', label: 'in one container image' },
       { value: '12 workflows', label: 'in the repository from the start' },
     ],
@@ -38,7 +38,7 @@ export const copy = {
       { text: 'Expose the profiler', by: 'pprof · :3360' },
       { text: 'Lint, scan and test on every Go you support', by: 'ci.yml' },
       { text: 'Build an image for two architectures', by: 'GoReleaser' },
-      { text: 'Build both Dockerfiles on every push', by: 'ci.deploy.yml' },
+      { text: 'Build both Dockerfiles when they change', by: 'ci.deploy.yml' },
       { text: 'Group the dependency updates', by: 'Dependabot' },
     ],
   },
@@ -60,7 +60,7 @@ export const copy = {
       },
       {
         name: 'Documentation',
-        text: 'A site built from docs/ on every push and deployed to GitHub Pages once you switch Pages on. You are reading the one the template ships.',
+        text: 'A site built from docs/ on every change to it and deployed to GitHub Pages once you switch Pages on. You are reading the one the template ships.',
         files: ['docs/', 'cd.docs.yml'],
       },
       {
@@ -111,7 +111,8 @@ export const copy = {
   },
 
   // where a release goes after the tag: the channels of Hugs this template itself
-  // ships through, with the commands their pages give
+  // ships through, with the commands their pages give; vX.Y.Z in a command is the
+  // latest release
   reach: {
     eyebrow: 'Distribution',
     title: 'You build.\nHugs distributes.',
@@ -120,11 +121,11 @@ export const copy = {
     home: 'https://hugs.octolab.net/go-service/',
     connect: '/docs/release/#what-the-tag-publishes',
     how: 'How to connect yours',
-    note: 'These are the live pages of this template. In a repository made from it the workflow cd.hub.yml stays off until you connect it, and Hugs is not open to other makers yet: the owners of its hubs admit a repository.',
+    note: 'The install script runs in sh: read it first. Homebrew installs the current Formula with both binaries and pins no version: for an exact release, use the install script with its version. This go install builds the example client; the server installs the same way from cmd/server, and the image ghcr.io/octomation/go-service runs it. These are the live pages of this template. In a repository made from it the workflow cd.hub.yml stays off until you connect it, and Hugs is not open to other makers yet: the owners of its hubs admit a repository.',
     channels: [
-      { type: 'install', hue: 155, name: 'Install script', what: 'A script that installs the binaries', host: 'install.octolab.org', href: 'https://install.octolab.org/catalog/go-service/', command: 'curl -sSf https://install.octolab.org/go-service | sh' },
-      { type: 'brew', hue: 75, name: 'Homebrew', what: 'The Formula with both binaries', host: 'brew.octolab.org', href: 'https://brew.octolab.org/catalog/go-service/', command: 'brew install --formula octolab/tap/go-service' },
-      { type: 'go', hue: 222, name: 'Go modules', what: 'The import path and its page', host: 'go.octolab.org', href: 'https://go.octolab.org/template/service/', command: 'go install go.octolab.org/template/service/cmd/client@latest' },
+      { type: 'install', hue: 155, name: 'Install script', what: 'The server and the client, into ~/.local/bin', host: 'install.octolab.org', href: 'https://install.octolab.org/catalog/go-service/', command: 'curl -sSf https://install.octolab.org/go-service | sh -s -- -b ~/.local/bin vX.Y.Z' },
+      { type: 'brew', hue: 75, name: 'Homebrew', what: 'The current Formula, no version pin', host: 'brew.octolab.org', href: 'https://brew.octolab.org/catalog/go-service/', command: 'brew install --formula octolab/tap/go-service' },
+      { type: 'go', hue: 222, name: 'Go modules', what: 'The example client, not the server', host: 'go.octolab.org', href: 'https://go.octolab.org/template/service/', command: 'go install go.octolab.org/template/service/cmd/client@vX.Y.Z' },
       { type: 'changelog', hue: 25, name: 'Changelog', what: 'An announcement of every release', host: 'changelog.octolab.org', href: 'https://changelog.octolab.org/catalog/go-service/' },
     ],
   },
@@ -145,13 +146,15 @@ export const copy = {
     lead: 'An agent starts where you do. AGENTS.md tells it how the repository releases, what the checks expect and how to read the examples, so it ships the way you would.',
     points: [
       { name: 'AGENTS.md', text: 'The rules of the repository in one file: releases, the hubs, how to read the examples.' },
-      { name: 'Checks that answer back', text: 'Every push is linted, scanned, tested and built into an image, so an agent learns at once what it broke.' },
+      { name: 'Checks that answer back', text: 'Every push that changes the code is linted, scanned and tested, so an agent learns at once what it broke.' },
       { name: 'Agent skills', soon: true, text: 'Skills that create a project from the template and connect it for you.' },
     ],
-    prompt: 'Create a repository from the template octomation/go-service and name the module github.com/acme/billing. Read AGENTS.md first. Add an Invoice method to the proto, regenerate the code, write the handler with tests, run make test lint, and open a pull request.',
+    prompt: 'Create the private repository acme/billing from the template octomation/go-service and name the module github.com/acme/billing. Read AGENTS.md first. Add an Invoice method to the proto, regenerate the code, write the handler with tests, run make test lint, and open a pull request.',
     trace: [
-      'gh repo create acme/billing --template octomation/go-service',
+      'gh repo create acme/billing --template octomation/go-service --private --clone',
+      'cd billing',
       './Taskfile init github.com/acme/billing',
+      'buf.gen.yaml: both values set to github.com/acme/billing',
       './Taskfile protogen',
       'make test lint',
       'pull request opened, CI is running',

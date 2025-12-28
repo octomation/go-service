@@ -10,5 +10,7 @@ export const site = {
   module: 'go.octolab.org/template/service',
   github: `https://github.com/${repo}`,
   generate: `https://github.com/${repo}/generate`,
-  create: `gh repo create my-service --template ${repo} --public --clone`,
+  // the visibility is the person's choice; private is the safe one to offer
+  create: `gh repo create my-service --template ${repo} --private --clone`,
+  createNote: 'Creates a private repository in your GitHub account from main of the template and clones it. Pick --public to get Pages on a free plan. An agent asks you for the name and the visibility first.',
 }

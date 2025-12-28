@@ -9,7 +9,9 @@ import { useStage } from '../kit/stage.jsx'
 import './demo.css'
 
 const METHOD = 'api.rpc.v1.GreeterService/Hello'
-const json = subject => `'{"subject": ${JSON.stringify(subject)}}'`
+// one argument for sh: single quotes, and a quote inside closes, escapes and reopens them
+const quote = text => `'${text.replaceAll("'", `'\\''`)}'`
+const json = subject => quote(`{"subject": ${JSON.stringify(subject)}}`)
 const flat = text => `{"text":${JSON.stringify(text)}}`
 const pretty = text => `{\n  "text": ${JSON.stringify(text)}\n}`
 
@@ -27,7 +29,7 @@ const WAYS = [
     name: 'gRPC',
     port: 8891,
     key: 'server.grpc',
-    request: subject => ['buf build --as-file-descriptor-set -o service.binpb', `grpcurl -plaintext -protoset service.binpb \\`, `        -d ${json(subject)} \\`, `        127.0.0.1:8891 ${METHOD}`],
+    request: subject => ['buf build --as-file-descriptor-set -o service.binpb &&', `grpcurl -plaintext -protoset service.binpb \\`, `        -d ${json(subject)} \\`, `        127.0.0.1:8891 ${METHOD}`],
     answer: pretty,
     note: 'The server has no reflection, so grpcurl reads a descriptor set that buf builds from the proto.',
   },
@@ -131,7 +133,7 @@ export function Demo() {
           <div className="ways-box">
             <p>
               <span>request</span>
-              <button type="button" onClick={copy} data-done={done ? '' : undefined} aria-label="Copy the request">
+              <button type="button" onClick={copy} data-done={done ? '' : undefined} aria-label={`Copy the ${WAYS[at].name} request`}>
                 <CopyIcon done={done} />
                 {done ? 'copied' : 'copy'}
               </button>

@@ -9,20 +9,45 @@ You need Git, Make, Go 1.26 or newer and Bash 4 or newer: the `Taskfile` refuses
 
 ### Create the repository
 
-<Tabs items={['Button', 'GitHub CLI']}>
+<Tabs items={['Button', 'GitHub CLI', 'A release']}>
   <Tab>
 
-    Open [github.com/octomation/go-service/generate](https://github.com/octomation/go-service/generate), or choose **Use this template** on the page of the repository, and pick the owner and the name.
+    Open [github.com/octomation/go-service/generate](https://github.com/octomation/go-service/generate), or choose **Use this template** on the page of the repository, and pick the owner, the name and the visibility.
 
   </Tab>
   <Tab>
 
     ```sh
-    gh repo create my-org/my-service --template octomation/go-service --public --clone
+    gh repo create my-org/my-service --template octomation/go-service --private --clone
     ```
 
   </Tab>
+  <Tab>
+
+    <Pinned>
+
+    ```sh
+    git clone --depth 1 --branch vX.Y.Z https://github.com/octomation/go-service.git my-service &&
+      cd ./my-service &&
+      rm -rf .git &&
+      git init -b main &&
+      git add . &&
+      git commit -m 'Start from go-service vX.Y.Z' &&
+      gh repo create my-org/my-service --private --source . --push
+    ```
+
+    </Pinned>
+
+    The commands take the files of the tag <Release />, start a new history and push it to a new repository. They stop at the first one that fails, so a failed clone deletes nothing.
+
+  </Tab>
 </Tabs>
+
+Each way creates a repository on GitHub under the owner you name. The command `gh repo create` creates `my-org/my-service`, and `--clone` clones it into `my-service`. `--private` lets in only the people the owner gives access. On a free plan GitHub Pages publishes the site only from a public repository: pass `--public` instead to have the site.
+
+The button and `--template` copy `main`, the default branch of the template, not a release. To start from the latest release, <Release />, use the tab **A release**: it clones the tag and starts a new history. `gonew` is no way to do it: it copies the module as Go downloads it, and that copy leaves out `tools/`, the nested module of the pinned tools with its own `go.mod`.
+
+<Callout type="agent">Ask the person for the owner, the name and the visibility before you run `gh repo create`: it creates a repository on GitHub. Do not choose `--public` for them.</Callout>
 
 The new repository holds the example service, its workflows, the release configuration and the documentation site.
 
@@ -33,7 +58,7 @@ git clone https://github.com/my-org/my-service.git
 cd my-service
 ```
 
-After `gh repo create --clone` the working copy is already in `my-service`: only enter it.
+After `gh repo create --clone` the working copy is already in `my-service`: only enter it. After the commands of **A release** you are in it already.
 
 ### Rename the module
 
