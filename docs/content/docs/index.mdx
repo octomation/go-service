@@ -5,6 +5,8 @@ description: From "Use this template" to your own module path, the example servi
 
 You need Git, Make, Go 1.26 or newer and Bash 4 or newer: the `Taskfile` refuses an older Bash, and macOS ships 3.2. Docker and Node.js 24 are needed only for the image and the documentation site.
 
+The template declares its guides in `.github/hugs.json`. Initializing a new module with `./Taskfile init` removes that file. If you rename the module manually, remove it yourself. Leave `series--typical-go` on the template alone.
+
 <Steps>
 
 ### Create the repository
