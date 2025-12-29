@@ -193,7 +193,7 @@ jobs:
       # hub:check:brew v1
       - name: Check brew
         if: ${{ !cancelled() }}
-        uses: octomation/brew-action@0a5df22ca9608a76a20a15f7a73294629a96e519 # v0.3.0
+        uses: octomation/brew-action@760b45b68ffbcd5d00b90a4c3fbd899277ba8232 # v0.3.1
         with:
           command: check
           catalog-repository: octolab/homebrew-tap
@@ -220,7 +220,7 @@ jobs:
           echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
       - name: Check changelog
         if: ${{ !cancelled() && steps.changelog-note.outputs.tag != '' }}
-        uses: octomation/changelog-action@b8f84e5eb6426046b8c981df3b0ed41fc1a4f7e2 # v0.4.1
+        uses: octomation/changelog-action@65ba13f8785f2f96a536a7576e2d7c816a48ba2b # v0.4.2
         with:
           command: check
           tag: ${{ steps.changelog-note.outputs.tag }}
@@ -230,7 +230,7 @@ jobs:
       # hub:check:install v1
       - name: Check install
         if: ${{ !cancelled() }}
-        uses: octomation/install-action@c6dd7d69429b2f4bfb6d6397e24e17f6bab6e5d8 # v0.4.0
+        uses: octomation/install-action@b00f4195f048ba2c48f7d94e5f97edcc72543678 # v0.4.1
         with:
           command: check
           catalog-repository: octolab/install
@@ -247,7 +247,7 @@ jobs:
           cache: false
       - name: Check vanity
         if: ${{ !cancelled() }}
-        uses: octomation/vanity-action@45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d # v0.3.0
+        uses: octomation/vanity-action@0c216a314e331f86fd5a0ccc021587b80c1cfc83 # v0.3.1
         with:
           command: check
           catalog-repository: octolab/vanity

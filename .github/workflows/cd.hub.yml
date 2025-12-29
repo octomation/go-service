@@ -48,7 +48,7 @@ jobs:
       # hub:link:brew v1
       - name: Link brew
         continue-on-error: true
-        uses: octomation/brew-action@0a5df22ca9608a76a20a15f7a73294629a96e519 # v0.3.0
+        uses: octomation/brew-action@760b45b68ffbcd5d00b90a4c3fbd899277ba8232 # v0.3.1
         with:
           command: link
           tag: ${{ needs.tag.outputs.tag }}
@@ -60,7 +60,7 @@ jobs:
       # hub:link:changelog v1
       - name: Link changelog
         continue-on-error: true
-        uses: octomation/changelog-action@b8f84e5eb6426046b8c981df3b0ed41fc1a4f7e2 # v0.4.1
+        uses: octomation/changelog-action@65ba13f8785f2f96a536a7576e2d7c816a48ba2b # v0.4.2
         with:
           command: link
           tag: ${{ needs.tag.outputs.tag }}
@@ -71,7 +71,7 @@ jobs:
       # hub:link:install v1
       - name: Link install
         continue-on-error: true
-        uses: octomation/install-action@c6dd7d69429b2f4bfb6d6397e24e17f6bab6e5d8 # v0.4.0
+        uses: octomation/install-action@b00f4195f048ba2c48f7d94e5f97edcc72543678 # v0.4.1
         with:
           command: link
           tag: ${{ needs.tag.outputs.tag }}
@@ -90,7 +90,7 @@ jobs:
           cache: false
       - name: Link vanity
         continue-on-error: true
-        uses: octomation/vanity-action@45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d # v0.3.0
+        uses: octomation/vanity-action@0c216a314e331f86fd5a0ccc021587b80c1cfc83 # v0.3.1
         with:
           command: link
           tag: ${{ needs.tag.outputs.tag }}
@@ -137,7 +137,7 @@ jobs:
           private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
           owner: octolab
           repositories: homebrew-tap
-      - uses: octomation/brew-action@0a5df22ca9608a76a20a15f7a73294629a96e519 # v0.3.0
+      - uses: octomation/brew-action@760b45b68ffbcd5d00b90a4c3fbd899277ba8232 # v0.3.1
         with:
           command: publish
           tag: ${{ needs.tag.outputs.tag }}
@@ -177,7 +177,7 @@ jobs:
           private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
           owner: ${{ matrix.owner }}
           repositories: ${{ matrix.repo }}
-      - uses: octomation/changelog-action@b8f84e5eb6426046b8c981df3b0ed41fc1a4f7e2 # v0.4.1
+      - uses: octomation/changelog-action@65ba13f8785f2f96a536a7576e2d7c816a48ba2b # v0.4.2
         with:
           tag: ${{ needs.tag.outputs.tag }}
           links: ${{ needs.links.outputs.links }}
@@ -222,7 +222,7 @@ jobs:
           repositories: install
       - name: Publish the installer
         if: steps.preflight.outputs.ready == 'true'
-        uses: octomation/install-action@c6dd7d69429b2f4bfb6d6397e24e17f6bab6e5d8 # v0.4.0
+        uses: octomation/install-action@b00f4195f048ba2c48f7d94e5f97edcc72543678 # v0.4.1
         with:
           command: publish
           tag: ${{ needs.tag.outputs.tag }}
@@ -259,7 +259,7 @@ jobs:
       # this showcase itself is dropped. A problem of the card's texts is a
       # warning and never stops the release; the showcase, identity,
       # admission, signature and the artifact do; a prerelease tag is skipped
-      - uses: octomation/vanity-action@45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d # v0.3.0
+      - uses: octomation/vanity-action@0c216a314e331f86fd5a0ccc021587b80c1cfc83 # v0.3.1
         with:
           command: publish
           tag: ${{ needs.tag.outputs.tag }}
